@@ -71,6 +71,13 @@ FAULT_RATE=2 CREW_SECONDS=40 docker compose up -d
 go run ./cmd/scenario availability -duration 2h
 ```
 
+Recovery of a freeze (since 9 Dec): Docker only restarts a process that exits, and a frozen
+process stays alive. In the runs of 3 Nov and 25 Nov the runner therefore unpaused the
+container itself after detection, and `recover_s` of a freeze was not a real recovery time.
+Since 9 Dec nobody unpauses it: MON asks the supervisor (`ctl`) to restart a node that died
+and is not back after 5 s, or that went silent (FC28), and `recover_s` of a freeze is measured
+from the freeze to the new birth certificate, as for a crash (see section 5.3).
+
 Why this design: each container is hit once, so a weak container shows. Crash and freeze
 are different mechanisms (the broker's Last Will fires at once on a crash; a frozen
 process is only found when keep-alives stop). Multi-station freezes show whether the

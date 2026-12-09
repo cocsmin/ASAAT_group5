@@ -63,7 +63,7 @@ system alone, 11 need Maintenance.
 | Stimulus | the container crashes (process exits) or freezes (process stops answering) |
 | Artifact | the Docker-deployed Sparkplug B architecture of the cake factory |
 | Environment | normal operation, the line full, 48 pans in the loop |
-| Response | the monitor detects the stop, Docker restarts the container, the container is reborn and takes up its pans and cakes from the stored documents |
+| Response | the monitor detects the stop, Docker restarts a crashed container and the supervisor (asked by the monitor) a frozen one, the container is reborn and takes up its pans and cakes from the stored documents |
 | Response measure | detected within 15 s (THM-REQ-72), back within 60 s (THM-REQ-73), no pan lost, availability 99.5 % per month (THM-REQ-71) |
 
 A second scenario covers the monitor (S4): without it no new batch starts, the line finishes what it has.
