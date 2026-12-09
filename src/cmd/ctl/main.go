@@ -150,6 +150,15 @@ func actions(state string) []string {
 	}
 }
 
+// recoverAs is what recover may do in a state beyond the dashboard's actions: a paused
+// (frozen) container is restarted, not only unpaused.
+func recoverAs(state string) []string {
+	if state == "paused" {
+		return []string{"restart"}
+	}
+	return nil
+}
+
 func main() {
 	d := newDocker()
 	for {
@@ -188,8 +197,23 @@ func main() {
 			if c.Name != name {
 				continue
 			}
+			// recover is the supervisor's action, asked by MON for a node that froze (it died and
+			// did not restart by itself, or it stopped sending heartbeats): restart a running or
+			// paused (frozen) container, start a stopped one. Docker restarts a paused container
+			// directly, so a frozen process does not run again before it is replaced.
+			if action == "recover" {
+				switch c.State {
+				case "running", "paused":
+					action = "restart"
+				case "restarting":
+					fmt.Fprint(w, "ok")
+					return
+				default:
+					action = "start"
+				}
+			}
 			ok := false
-			for _, a := range c.Actions {
+			for _, a := range append(c.Actions, recoverAs(c.State)...) {
 				ok = ok || a == action
 			}
 			if !ok {

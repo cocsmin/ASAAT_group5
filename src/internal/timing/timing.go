@@ -14,6 +14,7 @@ const (
 	DetectLimit    = 15 * time.Second // THM-REQ-72: a stopped controller is detected within this
 	KeepAlive      = 5 * time.Second  // MQTT keep-alive: the broker declares a node dead after 1.5 x this
 	RestoreLimit   = 60 * time.Second // THM-REQ-73: back to normal within this after a repair
+	RestartAfter   = 5 * time.Second  // a dead node that has not restarted by itself after this (a frozen container) is restarted by the supervisor
 	MonDeadAfter   = 45 * time.Second // a container that has not restarted by itself after this is escalated
 	DBTimeout      = 3 * time.Second  // every database call, so a station carries on while a database is off
 	EventRetry     = 1 * time.Second  // outbox delivery attempts

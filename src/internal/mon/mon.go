@@ -43,6 +43,7 @@ type NodeState struct {
 	born     bool
 	bdSeq    int64
 	deadAt   time.Time
+	restart  bool // the supervisor was asked to restart this node for the current failure
 }
 
 // Section is one independently drivable band section.
@@ -74,6 +75,7 @@ type Monitor struct {
 	sqlTicket     map[int64]int64 // ticket id in memory -> row id in SQL
 	recentTickets []model.Ticket
 	seenOrder     []string // nodes whose sections are halted because they went silent
+	supervisor    string   // container supervisor that restarts a frozen node (SUPERVISOR_URL), empty: none
 }
 
 // Run starts the service.
@@ -88,7 +90,7 @@ func Run() {
 		work: make(chan func(), 2048), nodes: map[string]*NodeState{}, tickets: map[string]model.Ticket{},
 		discards: map[string]int{}, silent: map[string]bool{},
 		haltNodes: map[string]bool{}, seenEv: map[string]bool{},
-		dbq: make(chan func() bool, 20000), sqlTicket: map[int64]int64{}}
+		dbq: make(chan func() bool, 20000), sqlTicket: map[int64]int64{}, supervisor: svc.Env("SUPERVISOR_URL", "")}
 	for _, id := range model.Nodes {
 		if id != model.MON {
 			m.nodes[id] = &NodeState{ID: id, Status: "unknown", Devices: map[string]DevState{}, Gauges: map[string]int64{}}
@@ -201,6 +203,7 @@ func (m *Monitor) onBirth(n *NodeState, p sparkplug.Payload) {
 	n.bdSeq = bd
 	n.born = true
 	n.Status, n.LastSeen, n.Note = "online", time.Now(), ""
+	n.restart = false
 	if restarted && !m.silent[n.ID] {
 		n.Restarts++
 	}
@@ -305,6 +308,7 @@ func (m *Monitor) onHeartbeat(n *NodeState, p sparkplug.Payload) {
 	if n.Status != "online" {
 		n.Status, n.Note = "online", ""
 	}
+	n.restart = false
 	delete(m.silent, n.ID)
 	m.mu.Unlock()
 	if wasSilent {
@@ -325,23 +329,34 @@ func (m *Monitor) watchdog() {
 		}
 		limit := timing.WatchdogMisses * m.hb
 		var gone []*NodeState
+		var frozen []string // dead and not back by itself: restart it
 		m.mu.Lock()
 		for _, n := range m.nodes {
 			if n.Status == "online" && !n.LastSeen.IsZero() && time.Since(n.LastSeen) > limit {
 				n.Status, n.Note = "silent", "no heartbeat"
 				m.silent[n.ID] = true
+				n.restart = true
 				gone = append(gone, n)
+			}
+			if n.Status == "dead" && !n.restart && time.Since(n.deadAt) > timing.RestartAfter {
+				n.restart = true
+				frozen = append(frozen, n.ID)
 			}
 			if n.Status == "dead" && time.Since(n.deadAt) > timing.MonDeadAfter && !m.hasTicket(strings.ToLower(n.ID)+"-container") {
 				gone = append(gone, n)
 			}
 		}
 		m.mu.Unlock()
+		for _, id := range frozen {
+			m.N.Warn("FC27", fmt.Sprintf("%s did not restart by itself in %s (frozen): the supervisor restarts the container", id, timing.RestartAfter), "")
+			go m.restartNode(id)
+		}
 		for _, n := range gone {
 			if n.Status == "silent" {
-				m.N.Emit(evt(model.SevError, "FC28", n.ID+" stopped sending status: marked faulty, Maintenance notified",
+				m.N.Emit(evt(model.SevError, "FC28", n.ID+" stopped sending status: marked faulty, Maintenance notified, the supervisor restarts the container",
 					n.ID, strings.ToLower(n.ID)+"-controller"))
 				m.haltNodeSections(n.ID, true)
+				go m.restartNode(n.ID)
 			} else {
 				m.N.Emit(evt(model.SevError, "FC27", n.ID+" container has not restarted in 45 s",
 					n.ID, strings.ToLower(n.ID)+"-container"))

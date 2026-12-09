@@ -3,6 +3,7 @@
 #
 # Rules from the architecture decisions that this file implements:
 #   restart: unless-stopped   Docker restarts a crashed controller (FC27, THM-REQ-73)
+#   supervisor (ctl)          MON has it restart a frozen controller (FC27 not back in 5 s, FC28)
 #   MQTT keep-alive 5 s       broker declares a dead node after 7.5 s (THM-REQ-72: 15 s)
 #   healthcheck + depends_on  start order without races
 #   named volume per service  outbox of undelivered events survives a restart (THM-REQ-77)
@@ -182,7 +183,9 @@ services:
   mon:
     <<: *service
     build: { context: ., args: { SERVICE: mon } }
-    environment: { <<: [*env, *sql], HTTP_ADDR: ":8082" }
+    # SUPERVISOR_URL: MON asks the supervisor (ctl) to restart a frozen station, one that died and
+    # did not restart by itself or stopped sending heartbeats; Docker only restarts a process that exits.
+    environment: { <<: [*env, *sql], HTTP_ADDR: ":8082", SUPERVISOR_URL: "http://ctl:8090" }
     volumes: ["mon-data:/data"]
     depends_on:
       mosquitto: { condition: service_healthy }
