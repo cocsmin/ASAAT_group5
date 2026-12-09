@@ -213,8 +213,9 @@ Claude, the group still has to confirm them)
   assumption of the model, kept on purpose: without it the model has a race (a release that
   arrives while a section is still passing the halt on) that the code cannot have.
 - Supervision: Docker starts at the fault, not at the death certificate, as in the code for a
-  crash. After a freeze nobody restarts the container (the scenario unpauses it), so the 1 to
-  30 s delay is an assumption about the response, not a property of the code.
+  crash. After a freeze the restart is asked by MON once the death certificate is 5 s old
+  (since 9 Dec: the supervisor `ctl` restarts the frozen container, about 14 s after the freeze in
+  total), so the 1 to 30 s delay of the model still covers it.
 - Estimated values, marked as such in the models: restart delay 1 to 30 s, message delay 1 s,
   state copy up to 6 s old, depositing stopped up to 60 s. `DEPSTART = 24` comes from the code
   (24 pans of 1 s per batch).

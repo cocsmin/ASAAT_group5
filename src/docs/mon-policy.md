@@ -6,8 +6,8 @@ it is the implemented policy; changing a row means changing `mon.go`.
 | What MON sees | What MON does | Code |
 |---|---|---|
 | Birth certificate (NBIRTH) of a node | the node is `online`; if it had halted band sections they are released (the first birth after a death or a silent period counts); a restart is counted | `onBirth` |
-| Death certificate (NDEATH) of a node | the node is `dead`; if it owns a band section MON tells BT to halt that section and every section before it ("Section command", `halt`); after 45 s without a restart an error event FC27 and a Maintenance ticket for the container | `onDeath`, `watchdog` |
-| No heartbeat for 3 x T_hb = 15 s while the broker still shows the node connected | the node is `silent`; error event FC28, Maintenance ticket for the controller, band sections halted as for a death | `watchdog` |
+| Death certificate (NDEATH) of a node | the node is `dead`; if it owns a band section MON tells BT to halt that section and every section before it ("Section command", `halt`); if no new birth certificate came after 5 s (Docker restarts a crashed container in about 1 s, so the container is frozen) a warning FC27 and MON asks the supervisor (`ctl`) to restart the container; after 45 s without a restart an error event FC27 and a Maintenance ticket for the container | `onDeath`, `watchdog`, `restartNode` |
+| No heartbeat for 3 x T_hb = 15 s while the broker still shows the node connected (a hung process, for example a deadlock) | the node is `silent`; error event FC28, Maintenance ticket for the controller, band sections halted as for a death, and MON asks the supervisor to restart the container; the ticket stays open for Maintenance | `watchdog`, `restartNode` |
 | Heartbeat after silence | the node is `online` again, the sections are released, "marked operational" is logged | `onHeartbeat` |
 | Event with severity `log`, `warning` | stored (400 in memory, all in SQL), shown on the dashboard | `handleEvent` |
 | Event with severity `discard` | stored and counted per system | `handleEvent` |
