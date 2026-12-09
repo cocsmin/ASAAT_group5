@@ -56,7 +56,8 @@ Four things matter for the diagrams:
    1.5 × the 5 s keep-alive = 7.5 s without traffic; we measured about 7 s). MON, on a death
    certificate, has Band Transport halt the conveyor sections of that station. Docker's restart
    policy (`restart: unless-stopped`) brings a **crashed** container back by itself. A **frozen**
-   container is not restarted by Docker: in our experiments the scenario unpauses it. If a dead
+   container is not restarted by Docker (the process does not exit). Since 9 Dec MON asks the
+   supervisor (`ctl`) to restart a node that is still dead 5 s after its death certificate. If a dead
    container has not been reborn after 45 s, MON opens a ticket for Maintenance.
 3. **Time limits are requirements.** For example: a stopped station must be noticed within 15 s
    and be back within 60 s. These come from the project requirements (THM-REQ-72 and -73).
@@ -269,15 +270,16 @@ them (our measured restart is at most 1.2 s, so the estimates are on the safe si
 **The story.** A station (the *Node*) sends regular traffic every 5 s. The *Broker* watches it. At
 some moment the environment makes the node **crash** or **freeze**. The broker publishes a
 death certificate, MON hears it and starts a timer, the container is brought back (Docker does it
-for a crash, the experiment unpauses it for a freeze), the node sends a birth message, and MON is
+for a crash, the supervisor for a freeze), the node sends a birth message, and MON is
 satisfied again. If the node were not back in 45 s, MON would escalate to Maintenance.
 
-**Two simplifications to know about.** (1) As in the code, the restart does not wait for MON or
-for the death certificate: Docker acts when the process exits, so in the model `Docker` starts at
-the fault itself. For a **crash** that is the real restart policy. For a **freeze** nobody restarts
-the container: someone has to unpause it (in our experiments the scenario does). The delay of 1 to
-30 s then stands for how long the pause lasts. That value is an **assumption** (in the plant it
-would be the response of Maintenance), not something in the code. (2) MON has a second way to
+**Two things to know.** (1) As in the code, Docker's restart does not wait for MON or for the
+death certificate: Docker acts when the process exits, so in the model `Docker` starts at a
+**crash** itself and ignores a **freeze** (a frozen process does not exit). A freeze is recovered by
+the `Supervisor` template: 5 s (`RESTARTAFTER`, `timing.RestartAfter`) after the death certificate,
+if no birth came, it restarts the node. This refinement (9 Dec) replaced an earlier version in which
+Docker also restarted a frozen node; that was an assumption about the platform, and without it four of
+the eight queries fail (a frozen node never comes back). (2) MON has a second way to
 notice a silent station: its own watchdog (3 missed heartbeats = 15 s, FC28). It is slower than
 the broker's 7.5 s, so the model leaves it out.
 
@@ -348,14 +350,23 @@ THM-REQ-72 and -73 are about what MON sees, so we need MON as a separate observe
 
 ![Docker template](img/supervision-docker.png)
 
-- `Idle` → `Restarting` when the fault happens: `crash?` (the process exits) or `freeze?` (the
-  container is paused). Docker does not wait for MON or for the death certificate, as in the code.
+*The picture shows the version before 9 Dec, which also had a `freeze?` edge; it is removed.*
+
+- `Idle` → `Restarting` when the process exits: `crash?`. A freeze does not reach Docker. Docker does
+  not wait for MON or for the death certificate, as in the code.
 - `Restarting` has the invariant `d <= RDMAX` and the guard `d >= RDMIN`, so the restart takes
   between 1 and 30 s. Then `restart!` goes to the node.
-- **What it stands for.** After a crash it is Docker's restart policy (`restart: unless-stopped`),
-  measured at most 1.19 s in total. After a freeze Docker does nothing: the container has to be
-  unpaused, which the experiment does and a plant would leave to Maintenance. So for a freeze the
-  1 to 30 s is an assumption about that response, not a property of the code.
+- **What it stands for.** Docker's restart policy (`restart: unless-stopped`), measured at most
+  1.23 s in total after a crash.
+
+#### Supervisor (restart of a frozen node, since 9 Dec)
+
+- `Idle` → `Waiting` on `ndeath?`, clock `s = 0`. `Waiting` has the invariant `s <= RESTARTAFTER`:
+  if `birth?` comes first (Docker brought a crashed node back), back to `Idle`; otherwise, at 5 s, to
+  `Restarting`, which takes 1 to `RDMAX` s and ends with `restart!`.
+- In the code this is `mon.watchdog` plus `restartNode` (MON) and the `recover` action of `ctl`.
+- `restart` is a broadcast channel, so Docker and the Supervisor can both send it without blocking;
+  the node takes it only in `Down`.
 
 *Why it is its own diagram:* Docker is infrastructure, not our code, and the restart time is an
 **estimate**. In its own diagram that estimate lives in one place (`RDMIN`, `RDMAX`).
@@ -371,10 +382,11 @@ THM-REQ-72 and -73 are about what MON sees, so we need MON as a separate observe
 keeps the node clean, and the same system could be tested with a different fault by changing
 only this diagram.
 
-**What the queries prove:** a silent node is known to MON within 8 s (so inside the 15 s limit);
-the node is back within 60 s; MON never escalates (its 45 s count starts at the death
-certificate, and a restart takes at most 30 s plus 1 s to boot); every failure ends in recovery;
-no deadlock; and failures and recoveries are reachable.
+**What the queries prove** (11): a silent node is known to MON within 8 s (so inside the 15 s limit);
+the node is back within 60 s, and after a freeze within 8 + 5 + 30 + 1 = 44 s; MON never escalates
+(its 45 s count starts at the death certificate; a crashed node is back within 31 s, a frozen one within
+5 + 30 + 1 = 36 s of it); every failure ends in recovery, also a freeze; no deadlock; failures, recoveries
+and the recovery after a freeze are reachable.
 
 ---
 
@@ -760,7 +772,7 @@ created while the monitor is offline (the monitor does not stop depositing, only
 
 | Model | Queries | Result |
 |---|---|---|
-| `supervision.xml` | 8 | all satisfied |
+| `supervision.xml` | 11 | all satisfied (without the `Supervisor` four of the first eight fail) |
 | `band.xml` | 7 | all satisfied |
 | `batter.xml` | 17 | all satisfied (three are the findings above, two are stated limits, and one — `not deadlock` — cannot fail; see 5.3) |
 | `handover.xml` | 4 | all satisfied |
@@ -769,7 +781,8 @@ created while the monitor is offline (the monitor does not stop depositing, only
 **What this gives us.** For the modelled parts, the timing claims hold for **every** possible
 behaviour within the stated parameters, not only for the runs we happened to try. The
 measured experiment (`docs/experiment.md`) fits inside the proven bounds: detection at most
-7.06 s against a proven 8 s, recovery at most 1.19 s against a proven 60 s.
+7.89 s against a proven 8 s, recovery at most 1.23 s after a crash and about 15 s after a freeze against a
+proven 60 s (44 s for a freeze).
 
 **What it does not give us.**
 
@@ -777,8 +790,7 @@ measured experiment (`docs/experiment.md`) fits inside the proven bounds: detect
   code. They are not generated from it, and the UPPAAL check is **not part of the CI**.
 - Each model has **one fault** (one node, one halt, one batch). Several failures at once are
   not covered.
-- Some details of the code are simplified or left out: after a freeze the restart delay is an
-  assumed response time, not code (section 5.1), MON's own watchdog is not modelled, the band halt
+- Some details of the code are simplified or left out: MON's own watchdog is not modelled, the band halt
   takes up to 1 s per section where the code is instant, and the release waits for all upstream
   sections to be stopped, which the code does not need (section 5.2). The watchdog and the band
   halt make the model slower than the code, so they are on the safe side; the other two are
@@ -866,7 +878,7 @@ Related documents: `docs/timing-constraints.md` (D1, which rules exist), `docs/v
 
 `node optimize.js` (needs `verifyta`) asks UPPAAL, by bisection, for the largest or smallest value of one
 parameter for which a set of queries stays satisfied, and writes [optimization.md](optimization.md).
-Examples (all other parameters unchanged): a Docker restart may take up to 43 s (the code assumes 30 s)
+Examples (all other parameters unchanged): a container restart may take up to 38 s (the model assumes 30 s)
 before the 60 s recovery or the 45 s escalation is broken; BAT's ingredient request must not be repeated
 before 18 s (the code uses 20 s); the reconcile period of 5 s is exactly the largest that takes up a
 stored document within 8 s; dosing's batch-lost limit could be as low as 44 s without ever dropping a

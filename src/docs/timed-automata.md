@@ -208,13 +208,15 @@ NTA 1, supervision: `Node(i)` x N, `Broker(i)` x N, `MON`, `Docker`, `Env`.
 | `ndeath[i]` | Broker i | MON | broadcast |
 | `escalate`, `repaired` | MON, Env | | binary |
 
-Docker is a small TA: `Idle` to `Restarting` when it hears `crash` or `freeze` (the fault itself,
-not MON and not the death certificate), then after a delay `d` with `1 <= d <= 30` (assumed; the
-experiment measured at most 1.2 s for a crash) `restart[i]!`. This follows the code for a crash: the
-restart policy of Docker (`restart: unless-stopped`) restarts the container when the process exits,
-without waiting for MON. For a freeze (`docker pause`) Docker does nothing; the scenario unpauses the
-container. So for a freeze the delay is an assumption about how long the pause lasts, not a property
-of the code. The broker also counts a `birth` as traffic (it resets its keep-alive clock `y`), so a
+Docker is a small TA: `Idle` to `Restarting` when it hears `crash` (the process exits; not MON and
+not the death certificate), then after a delay `d` with `1 <= d <= 30` (assumed; the experiment
+measured at most 1.23 s for a crash) `restart[i]!`. This is the restart policy of Docker
+(`restart: unless-stopped`). A freeze does not reach Docker: a frozen process does not exit. Since
+9 Dec a `Supervisor` TA restarts it: on `ndeath` it waits `RESTARTAFTER` = 5 s; a `birth` in that
+time ends the wait, otherwise it restarts the node after 1 to 30 s (`mon.restartNode` and the `ctl`
+action `recover` in the code). `restart` is broadcast, so the two restarters never block each other.
+The first version let Docker restart a frozen node too; without that assumption four of its eight
+queries fail, which is why the supervisor was added to the code and the model. The broker also counts a `birth` as traffic (it resets its keep-alive clock `y`), so a
 node that returns before the broker has declared it dead is not declared dead afterwards.
 
 NTA 2, band: `Section(1..5)`, `Station(i)`, `MON`. Channels: `halt[s]`, `release[s]`,
@@ -257,7 +259,7 @@ written into one automaton. They are properties of the NTA, checked with a query
 
 | File | Model | Queries | Result |
 |---|---|---|---|
-| `uppaal/supervision.xml` | Node, Broker, MON, Docker, Env | 8 | all satisfied |
+| `uppaal/supervision.xml` | Node, Broker, MON, Docker, Supervisor, Env | 11 | all satisfied |
 | `uppaal/band.xml` | five Sections, Env, MON | 7 | all satisfied |
 | `uppaal/batter.xml` | Batch, Dep, Copy | 18 | all satisfied (one of them is a reachability finding, two are LIMIT queries, see below) |
 | `uppaal/handover.xml` | Sender, Message, Receiver | 4 | all satisfied |
@@ -269,8 +271,9 @@ Run (from `src/docs/uppaal`): `node gen.js` writes the models and `.q` files,
 What the queries prove, with the estimated parameters:
 
 - **Supervision.** A silent node is known to MON within 8 s (`DEADAFTER`), inside the 15 s
-  limit. A node is back within 60 s (a restart takes at most 30 s, estimated). MON never
-  escalates (45 s). Every failure ends in recovery (leads-to). No deadlock.
+  limit. A node is back within 60 s (a restart takes at most 30 s, estimated), a frozen one within
+  8 + 5 + 30 + 1 = 44 s through the supervisor. MON never escalates (45 s). Every failure ends in
+  recovery, also a freeze (leads-to). No deadlock.
 - **Band.** A halt reaches every upstream section within N x 1 s = 5 s, each section hands it on
   within 1 s. A section is released only after its owner is back. After the release no section
   stays stopped.

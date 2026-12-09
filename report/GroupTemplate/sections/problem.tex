@@ -1,0 +1,67 @@
+% Section: Problem, research questions and approach.
+% Sources in the repository: src/docs/report-draft.md, experiment.md, timing-constraints.md,
+% verification-scope.md, Model/*.docx (domain documents) and the alignment baseline.
+
+\section{Problem and Approach}
+\label{sec:problem}
+
+\emph{Problem.}
+A cake factory is a continuous production line: an order from Production and Logistics Management (PLM)
+becomes batter in Batter Preparation (BAT), the batter is deposited into pans, baked, checked and cooled in
+Thermal Processing (THM), and the cakes are depanned, inspected, wrapped and palletised in Finishing and
+Packaging (FIN) while the empty pans are washed and fed back. Band Transport (BT) moves the pans, and Line
+Monitoring and Health (MON) watches every system. Each step is run by a software controller, and in our
+architecture every controller (14 stations, the band and the monitor) runs in its own container.
+
+When one controller stops, the line does not only lose the work of that station.
+The pans in front of it pile up, the product in the line ages, and some of it must be thrown away: batter
+that waited longer than $T_{batter} = 25$\,s for depositing is discarded for food safety, and cakes that could
+not be cooled in time are refused. A controller can stop in two ways. It can \emph{crash} (the process exits)
+or it can \emph{freeze} (the process stays alive but stops working, for example in a deadlock or a hung call).
+The two look alike to the line but not to the infrastructure: a container platform restarts a process that
+exits, not one that hangs. The production overseer, Maintenance and Quality need to know about either kind of
+stop quickly, and the line has to come back without losing product.
+
+The domain documents state this as an availability requirement of the controllers:
+99.5\,\% availability per month (THM-REQ-71), a stopped controller detected within three heartbeat intervals,
+i.e.\ 15\,s with a 5\,s heartbeat (THM-REQ-72), and normal operation again within 60\,s after the cause is
+removed (THM-REQ-73). Besides these, the systems depend on each other through timing rules (the 25\,s batter
+wait, the 120\,s after which dosing gives a batch up, the 3\,s grace of a handover, the 2\,s warehouse timeout),
+and a failure and restart must not break them. Availability is therefore the main quality attribute of this
+report (Section~\ref{sec:qas}).
+
+\emph{Research questions:}
+\begin{enumerate}[label=\textbf{RQ\arabic*}]
+    \item Can a Sparkplug~B architecture on MQTT with one container per station detect a stopped controller
+          within 15\,s and bring it back within 60\,s, for a crash as well as for a freeze?
+    \item What does the failure of one controller cost the line in production time and in product, and does the
+          cost depend on which controller fails?
+    \item Do the timing rules between the systems hold in every possible behaviour, including failures and
+          restarts, and where must the design change for them to hold?
+\end{enumerate}
+
+\emph{Approach.}
+The following steps are taken to answer this paper's research questions:
+\begin{enumerate}
+    \item \emph{Analyse the domain.} From the four domain documents (PLM, BAT, THM, FIN) and the alignment
+          baseline we derive the use cases, the 28 failure cases and the 14 signals between the systems
+          (Section~\ref{sec:use_case}), and the availability scenario (Section~\ref{sec:qas}).
+    \item \emph{Specify and design.} The systems, ports, requirements and state machines are modelled in SysML
+          with Papyrus, the variability in a feature model, and the architectural decisions (Sparkplug~B on MQTT
+          as the failure detector, SQL Server and MongoDB, one Go container per station) are justified against
+          alternatives (Section~\ref{sec:design_and_analysis_modelling}).
+    \item \emph{Implement.} The six systems are implemented in Go and deployed with Docker Compose as 16
+          factory containers plus broker and databases. The machines are simulated, so every failure case can be
+          triggered on purpose.
+    \item \emph{Specify formally and verify (RQ3, and the bounds of RQ1).} The timing constraints of the
+          architecture are written down as event chains and constraints, five critical parts are specified as
+          networks of timed automata, and their properties are model-checked with UPPAAL. Findings of the model
+          checker are fed back into the design (Section~\ref{sec:formal_v_and_v}).
+    \item \emph{Validate.} The models are checked against the code and the code against the Papyrus diagrams;
+          the measured values must lie inside the bounds the models prove (Section~\ref{sec:formal_v_and_v}).
+    \item \emph{Evaluate empirically (RQ1, RQ2).} A fault-injection experiment crashes and freezes every container,
+          15 runs per scenario, and a two-hour run with random failures estimates availability
+          (Section~\ref{sec:evaluation}).
+\end{enumerate}
+RQ1 and RQ2 are answered by the experiment, RQ3 by the formal verification; the two meet where the
+measured detection and recovery times are compared with the bounds the models prove.
