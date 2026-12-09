@@ -36,12 +36,12 @@ which a test run explores only for the interleavings that happen to occur.
 
 \emph{Research questions:}
 \begin{enumerate}[label=\textbf{RQ\arabic*}]
-    \item Does an architecture with one container per station, connected by Sparkplug~B over MQTT, detect a
-          stopped controller within 15~s and bring it back within 60~s, both after a crash and after a freeze,
-          and do these bounds and the timing rules between the systems hold in every behaviour of the design, not
-          only in the runs we measured?
-    \item What does the failure of one controller cost the line in production time and in product, and does the
-          cost depend on which controller fails?
+    \item How can the architecture of a distributed production line detect a stopped controller, whether it crashed
+          or froze, and bring it back within the bounds its availability requirements set?
+    \item What does the failure of a single controller cost a continuous production line, and how does the cost
+          depend on where in the line the failure occurs?
+    \item Can formal verification of the timed behaviour find availability defects that fault-injection testing
+          misses?
 \end{enumerate}
 
 \emph{Approach.}
@@ -56,7 +56,7 @@ The following steps are taken to answer this paper's research questions:
           alternatives (\autoref{sec:design_and_analysis_modelling}).
     \item \emph{Implement.} The six systems are implemented in Go and run as 16 containers with Docker Compose. The
           machines are simulated, so that every failure case can be triggered on purpose.
-    \item \emph{Specify formally and verify (RQ1).} The timing constraints are written down as event chains, the
+    \item \emph{Specify formally and verify (RQ1, RQ3).} The timing constraints are written down as event chains, the
           critical parts of the design are specified as timed automata, and their properties are model-checked with
           UPPAAL for every possible behaviour. What the model checker finds is fed back into the design, and the models
           are validated against the code and the measurements (\autoref{sec:formal_v_and_v}).
@@ -65,6 +65,6 @@ The following steps are taken to answer this paper's research questions:
           (\autoref{sec:evaluation}).
 \end{enumerate}
 The experiment shows what the architecture does in the runs we made, and the model checker shows what it does in
-every run the models allow. Where the two meet, the measured times must lie inside the proven bounds.
+every run the models allow. Where the two meet, the measured times must lie inside the proven bounds, and what only one of them finds answers RQ3.
 
 \end{document}
