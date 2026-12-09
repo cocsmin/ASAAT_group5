@@ -422,7 +422,18 @@ three times), again in the first 25 minutes and again in the scenarios of PLM-WH
 pattern came back in the same scenarios at the same point of the experiment, machine load alone is a less likely
 explanation than we assumed on 25 Nov; the cause was still not investigated. Detection and recovery are not affected.
 
-The availability run of 9 Dec (2 h, `FAULT_RATE=2`, `CREW_SECONDS=40`) is in progress; its results will be added here.
+**First availability run of 9 Dec (16:13 to 18:13) is not valid** ([availability-run-freeze-fix-stalled.log](availability-run-freeze-fix-stalled.log)):
+the line shipped no cake in two hours, while the containers were available 99.996 % of the time. During the warm-up,
+FIN-PAL froze by itself (FC28). An FC28 freeze stops the heartbeats but keeps the connection, so the monitor marked FIN-PAL
+silent and halted band section 5 before any death certificate came; then the supervisor restarted it. The monitor kept
+FIN-PAL in its list of silent nodes after the new birth certificate, and released the sections only for a heartbeat of
+a node whose status was still "silent", so section 5 stayed halted for good. The fault-injection scenarios did not find
+this: they freeze with `docker pause`, where the broker sends the death certificate first. Fixed in `mon.go` (a birth
+certificate ends the silence and releases the sections; the maintenance ticket stays open), with a unit test, and checked on
+the stack: FIN-PAL frozen, restarted by the supervisor, section 5 running again 0.8 s after the restart. The run also
+shows that container availability alone does not show whether the line produces: the line measure is needed.
+
+The availability run is repeated with the fix (2 h, `FAULT_RATE=2`, `CREW_SECONDS=40`); its results will be added here.
 
 Per scenario: see [freeze-fix-summary.txt](freeze-fix-summary.txt).
 
