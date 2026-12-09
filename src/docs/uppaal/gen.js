@@ -134,11 +134,13 @@ const int DEADAFTER = 8;   // broker: 1.5 x keep-alive 5 s = 7.5 s, rounded up
 const int DETECT = 15;     // THM-REQ-72
 const int RESTORE = 60;    // THM-REQ-73
 const int ESCALATE = 45;   // MON escalates after this
-const int RDMIN = 1;       // Docker restart takes at least this
-const int RDMAX = 30;      // estimated upper bound of a restart
+const int RDMIN = 1;       // a container restart takes at least this
+const int RDMAX = 30;      // estimated upper bound of a restart (Docker or supervisor)
+const int RESTARTAFTER = 5; // MON asks the supervisor to restart a node dead for this long (timing.RestartAfter)
 clock t;                   // observer: time since the fault
-chan hb, restart;
-broadcast chan crash, freeze, birth, ndeath, escalate;
+bool froze = false;        // observer: the fault was a freeze
+chan hb;
+broadcast chan crash, freeze, birth, ndeath, escalate, restart; // restart is broadcast: Docker and the supervisor may both send it, the node takes the first
 `, [
   { name: "Node", decl: "clock x;", init: "Online",
     locs: [{ n: "Starting", inv: "x <= 1" }, { n: "Online", inv: "x <= HB" }, { n: "Down" }],
@@ -163,18 +165,27 @@ broadcast chan crash, freeze, birth, ndeath, escalate;
       { from: "Watching", to: "Failed", sync: "ndeath?", assign: "z = 0" },
       { from: "Failed", to: "Watching", sync: "birth?" },
       { from: "Failed", to: "Escalated", guard: "z >= ESCALATE", sync: "escalate!" } ] },
+  // Docker's restart policy reacts only when the process exits: a crash. A frozen process stays alive.
   { name: "Docker", decl: "clock d;", init: "Idle",
     locs: [{ n: "Idle" }, { n: "Restarting", inv: "d <= RDMAX" }],
     trans: [
       { from: "Idle", to: "Restarting", sync: "crash?", assign: "d = 0" },
-      { from: "Idle", to: "Restarting", sync: "freeze?", assign: "d = 0" },
       { from: "Restarting", to: "Idle", guard: "d >= RDMIN", sync: "restart!" } ] },
+  // Since 9 Dec: MON asks the supervisor (ctl) to restart a node whose death certificate is RESTARTAFTER old
+  // and which has not been reborn by itself (mon.watchdog, restartNode). This is what recovers a freeze.
+  { name: "Supervisor", decl: "clock s;", init: "Idle",
+    locs: [{ n: "Idle" }, { n: "Waiting", inv: "s <= RESTARTAFTER" }, { n: "Restarting", inv: "s <= RDMAX" }],
+    trans: [
+      { from: "Idle", to: "Waiting", sync: "ndeath?", assign: "s = 0" },
+      { from: "Waiting", to: "Idle", sync: "birth?" },
+      { from: "Waiting", to: "Restarting", guard: "s >= RESTARTAFTER", assign: "s = 0" },
+      { from: "Restarting", to: "Idle", guard: "s >= RDMIN", sync: "restart!" } ] },
   { name: "Env", init: "Idle",
     locs: [{ n: "Idle" }, { n: "Faulted" }],
     trans: [
       { from: "Idle", to: "Faulted", sync: "crash!", assign: "t = 0" },
-      { from: "Idle", to: "Faulted", sync: "freeze!", assign: "t = 0" } ] },
-], "system Node, Broker, MON, Docker, Env;", [
+      { from: "Idle", to: "Faulted", sync: "freeze!", assign: "t = 0, froze = true" } ] },
+], "system Node, Broker, MON, Docker, Supervisor, Env;", [
   ["no deadlock", "A[] not deadlock"],
   ["T-RC1: a silent node is known to MON within DEADAFTER (<= DETECT)", "A[] (Node.Down && MON.Watching) imply t <= DEADAFTER"],
   ["T-RC1: and within the 15 s of THM-REQ-72", "A[] (Node.Down && MON.Watching) imply t <= DETECT"],
@@ -183,6 +194,9 @@ broadcast chan crash, freeze, birth, ndeath, escalate;
   ["a fault is reachable", "E<> Node.Down"],
   ["recovery is reachable", "E<> (Env.Faulted && Node.Online)"],
   ["every failure ends in recovery (leads-to)", "Node.Down --> Node.Online"],
+  ["a freeze is recovered by the supervisor, nobody unpauses it: back within DEADAFTER + RESTARTAFTER + RDMAX + 1", "A[] (froze && !Node.Online) imply t <= DEADAFTER + RESTARTAFTER + RDMAX + 1"],
+  ["a frozen node always comes back (leads-to)", "froze && Node.Down --> Node.Online"],
+  ["recovery after a freeze is reachable", "E<> (froze && Node.Online)"],
 ]);
 
 // 2. Band: a halted section halts everything upstream; release only after the owner is back.

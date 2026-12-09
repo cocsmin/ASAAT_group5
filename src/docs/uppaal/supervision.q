@@ -21,3 +21,12 @@ E<> (Env.Faulted && Node.Online)
 
 //every failure ends in recovery (leads-to)
 Node.Down --> Node.Online
+
+//a freeze is recovered by the supervisor, nobody unpauses it: back within DEADAFTER + RESTARTAFTER + RDMAX + 1
+A[] (froze && !Node.Online) imply t <= DEADAFTER + RESTARTAFTER + RDMAX + 1
+
+//a frozen node always comes back (leads-to)
+froze && Node.Down --> Node.Online
+
+//recovery after a freeze is reachable
+E<> (froze && Node.Online)
