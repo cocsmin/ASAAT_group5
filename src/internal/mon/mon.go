@@ -208,15 +208,22 @@ func (m *Monitor) onBirth(n *NodeState, p sparkplug.Payload) {
 		n.Restarts++
 	}
 	wasSilent := m.silent[n.ID]
+	// A birth certificate ends the silence: the node is publishing again, in most cases
+	// because the supervisor restarted it. Its status is "online" from here on, so the
+	// next heartbeat would no longer see it as silent and its sections would stay halted.
+	delete(m.silent, n.ID)
 	halted := m.haltNodes[n.ID] // its sections were halted while it was away, also when this monitor never saw its first birth
 	m.mu.Unlock()
 	m.absorbHealth(n, p.Metrics)
 	m.closeContainerTicket(n.ID)
-	if halted && !restarted && !wasSilent {
+	switch {
+	case wasSilent:
+		m.N.Log("FC28", n.ID+" is back after it stopped answering: birth certificate received, last saved state loaded", "")
 		m.haltNodeSections(n.ID, false)
-	}
-	if restarted && !wasSilent {
+	case restarted:
 		m.N.Log("FC27", n.ID+" container is back: birth certificate received, last saved state loaded", "")
+		m.haltNodeSections(n.ID, false)
+	case halted:
 		m.haltNodeSections(n.ID, false)
 	}
 	if n.ID == model.BT { // a restarted Band Transport forgets the commands: repeat them

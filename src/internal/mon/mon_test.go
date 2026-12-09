@@ -97,13 +97,29 @@ func TestRestartReleasesTheSectionsToo(t *testing.T) {
 	}
 }
 
-func TestSilentStationStaysHaltedUntilItIsRepaired(t *testing.T) {
+func TestSilentStationIsReleasedWhenTheSupervisorHasRestartedIt(t *testing.T) {
+	// FC28: the controller stopped answering but kept its connection, so the watchdog marked it
+	// silent before any death certificate. The supervisor restarts it: the broker sends the death
+	// certificate of the old connection, then the new container sends its birth certificate. Its
+	// sections must run again; before, they stayed halted for good, because the birth set the
+	// status to "online" and the next heartbeat no longer saw a silent node (availability run
+	// of 9 Dec: FIN-PAL froze, section 5 stayed halted and the line stopped for two hours).
 	m := offlineMonitor(t)
-	m.haltNodes[model.THMBake] = true
-	m.silent[model.THMBake] = true // FC28: a heartbeat-less station is handled through its maintenance ticket
-	m.onBirth(m.nodes[model.THMBake], birth(1))
-	if !m.haltNodes[model.THMBake] {
-		t.Fatal("a station marked faulty (FC28) is released by the repair, not by a birth certificate")
+	m.onBirth(m.nodes[model.FINPal], birth(1))
+	m.nodes[model.FINPal].Status = "silent"
+	m.silent[model.FINPal] = true
+	m.haltNodeSections(model.FINPal, true)
+	m.onDeath(m.nodes[model.FINPal])
+	m.onBirth(m.nodes[model.FINPal], birth(2))
+	if m.haltNodes[model.FINPal] {
+		t.Fatal("a silent station that is back after a restart must not keep its band sections halted")
+	}
+	if m.silent[model.FINPal] {
+		t.Fatal("a birth certificate ends the silence")
+	}
+	m.onHeartbeat(m.nodes[model.FINPal], sparkplug.Payload{})
+	if m.haltNodes[model.FINPal] || m.nodes[model.FINPal].Status != "online" {
+		t.Fatalf("after the first heartbeat: halted %v, status %s", m.haltNodes[model.FINPal], m.nodes[model.FINPal].Status)
 	}
 }
 
