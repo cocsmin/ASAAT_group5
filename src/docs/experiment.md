@@ -433,7 +433,26 @@ certificate ends the silence and releases the sections; the maintenance ticket s
 the stack: FIN-PAL frozen, restarted by the supervisor, section 5 running again 0.8 s after the restart. The run also
 shows that container availability alone does not show whether the line produces: the line measure is needed.
 
-The availability run is repeated with the fix (2 h, `FAULT_RATE=2`, `CREW_SECONDS=40`); its results will be added here.
+**Availability run of 9 Dec with the fix (2 h, `FAULT_RATE=2`, `CREW_SECONDS=40`, 18:33 to 20:33)** ([availability-run-freeze-fix.log](availability-run-freeze-fix.log)):
+
+| Measure | 25 Nov | 9 Dec |
+|---|---|---|
+| Container availability, mean | 99.844 % | 99.996 % |
+| Container availability, worst | 98.752 % (THM-DEP) | 99.958 % (FIN-WASH) |
+| Line availability (a pallet leaves at least every 1m15s) | 99.94 % | 99.79 % |
+| Container outages | 10, mean 18.0 s, longest 55.5 s | 4, mean 1.3 s, longest 2.0 s |
+| Repairs by the crew | 6, mean 44 s | 3, mean 44 s |
+| Throughput | 3252 cakes/h (90 %) | 3264 cakes/h (91 %) |
+| Pans at the end | 96 of 96 | 96 of 96 |
+| Random container crashes (FC27) / freezes (FC28) | 16 / 4 | 17 / 1 |
+
+Both container figures are now above the 99.5 % of THM-REQ-71, the worst container included. The 25 Nov run was below
+because a frozen container stayed down until the crew repaired it (up to 55.5 s); with the supervisor it is restarted
+in about 15 s, and the longest container outage of this run is 2.0 s. This run drew one freeze against four, so part of
+the difference is the random draw. The line availability is lower than on 25 Nov (99.79 % against 99.94 %, about 15 s in
+total without a pallet for more than 1m15s, all after 1h10m): line stops come from the refill after an outage and from
+faults inside the stations, not only from container outages. No pan was lost. The same limits as for the earlier runs
+hold: two hours at doubled rates is not a month, and the rates are chosen.
 
 Per scenario: see [freeze-fix-summary.txt](freeze-fix-summary.txt).
 
@@ -479,6 +498,6 @@ Per scenario: see [freeze-fix-summary.txt](freeze-fix-summary.txt).
 
 Availability per fault can be estimated as outage (`outage_s`) times fault rate, compared with
 99.5 % (about 216 minutes of downtime in 30 days). With a 25 s outage, one container crash
-per hour would cost about 18 minutes a month. The long run is a check: 99.997 % at doubled
-rates. The group has to defend the rates; the dominant term is the refill time, not detection
+per hour would cost about 18 minutes a month. The long run is a check: on 9 Dec, with the
+supervisor, 99.996 % mean and 99.958 % worst container at doubled rates (section 5.3). The group has to defend the rates; the dominant term is the refill time, not detection
 or recovery.
