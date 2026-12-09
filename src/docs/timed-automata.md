@@ -210,7 +210,7 @@ NTA 1, supervision: `Node(i)` x N, `Broker(i)` x N, `MON`, `Docker`, `Env`.
 
 Docker is a small TA: `Idle` to `Restarting` when it hears `crash` (the process exits; not MON and
 not the death certificate), then after a delay `d` with `1 <= d <= 30` (assumed; the experiment
-measured at most 1.23 s for a crash) `restart[i]!`. This is the restart policy of Docker
+measured at most 1.70 s for a crash) `restart[i]!`. This is the restart policy of Docker
 (`restart: unless-stopped`). A freeze does not reach Docker: a frozen process does not exit. Since
 9 Dec a `Supervisor` TA restarts it: on `ndeath` it waits `RESTARTAFTER` = 5 s; a `birth` in that
 time ends the wait, otherwise it restarts the node after 1 to 30 s (`mon.restartNode` and the `ctl`

@@ -393,6 +393,39 @@ Per scenario (seconds):
 | freeze-three-stations | 15 | 14 | flow_resume_s | 13.80 | 14.85 | 15.27 | 18.70 | 19.99 |
 | freeze-three-stations | 15 | 14 | pans_lost | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 
+### 5.3 Full rerun on 9 Dec 2026 (supervisor restarts a frozen station)
+
+All 18 scenarios, 15 runs each, were run again on 9 Dec (14:06 to 16:09 local time) on a freshly built stack with the code
+of the `freeze-recovery` branch: MON asks the supervisor (`ctl`) to restart a node that the broker declared dead, so a
+frozen station is now brought back by the system and not by the test. Data:
+[experiment-results-freeze-fix.csv](experiment-results-freeze-fix.csv), summary
+[freeze-fix-summary.txt](freeze-fix-summary.txt), log [freeze-fix.log](freeze-fix.log). **All 270 runs passed.**
+
+| Measure | 25 Nov | 9 Dec |
+|---|---|---|
+| runs passed | 269 of 270 | 270 of 270 |
+| crash: time to detect, mean (max) | 0.34 s (0.43 s) | 0.33 s (0.44 s) |
+| crash: time to recover, mean (max) | 0.87 s (1.23 s) | 0.85 s (1.70 s) |
+| freeze: time to detect, mean (max) | 7.1 s (7.89 s) for one station | 6.9 s (7.70 s) |
+| freeze: time to recover, mean (max) | not measured (the test unpaused the station) | 14.4 s (15.33 s) |
+| pans lost | 0 | 0 |
+| crash: outage, median (mean, p95) | 24.9 s (26.7 s, 30 s) | 24.9 s (26.4 s, 30.0 s) |
+
+Detection and recovery are inside the requirements (15 s and 60 s) and inside the bounds proven with UPPAAL (8 s for
+detection, 44 s for a frozen station to be back). A frozen station is back about 14 s after the freeze: about 7 s until the
+broker declares it dead, then the supervisor's restart. Freezing three stations at once took longest (median 15.1 s, max
+15.33 s), because the supervisor restarts them one after the other. The run of 25 Nov that failed (`freeze-three-stations`,
+BAT-MIX back after 70 s) did not happen again in 15 runs.
+
+**Long outages:** 5 of the 225 crash runs had an outage above 35 s (`crash-plm-wh` 85 s and 40 s, `crash-bat-dose` 55 s
+three times), again in the first 25 minutes and again in the scenarios of PLM-WH and BAT-DOSE, as on 25 Nov. Since the
+pattern came back in the same scenarios at the same point of the experiment, machine load alone is a less likely
+explanation than we assumed on 25 Nov; the cause was still not investigated. Detection and recovery are not affected.
+
+The availability run of 9 Dec (2 h, `FAULT_RATE=2`, `CREW_SECONDS=40`) is in progress; its results will be added here.
+
+Per scenario: see [freeze-fix-summary.txt](freeze-fix-summary.txt).
+
 ## 6. Observations and unexpected behaviour
 
 1. **The outage is about 25 s for almost every container**, much longer than detection or

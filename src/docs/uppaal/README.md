@@ -307,7 +307,7 @@ the broker's 7.5 s, so the model leaves it out.
 - `Down` has no way out except `restart?` (the container is brought back), which leads to
   `Starting`. There the invariant `x <= 1` forces the node to announce itself with `birth!`
   within 1 s. (The 1 s boot time is an assumption; the measured recovery of a crashed station is
-  at most 1.19 s in total.)
+  at most 1.70 s in total.)
 
 *Why it is its own diagram:* this is the behaviour of the station process. Every station runs
 the same protocol, so this one picture stands for all of them. It knows nothing about brokers
@@ -357,7 +357,7 @@ THM-REQ-72 and -73 are about what MON sees, so we need MON as a separate observe
 - `Restarting` has the invariant `d <= RDMAX` and the guard `d >= RDMIN`, so the restart takes
   between 1 and 30 s. Then `restart!` goes to the node.
 - **What it stands for.** Docker's restart policy (`restart: unless-stopped`), measured at most
-  1.23 s in total after a crash.
+  1.70 s in total after a crash.
 
 #### Supervisor (restart of a frozen node, since 9 Dec)
 
@@ -781,7 +781,7 @@ created while the monitor is offline (the monitor does not stop depositing, only
 **What this gives us.** For the modelled parts, the timing claims hold for **every** possible
 behaviour within the stated parameters, not only for the runs we happened to try. The
 measured experiment (`docs/experiment.md`) fits inside the proven bounds: detection at most
-7.89 s against a proven 8 s, recovery at most 1.23 s after a crash and about 15 s after a freeze against a
+7.70 s against a proven 8 s, recovery at most 1.70 s after a crash and at most 15.33 s after a freeze against a
 proven 60 s (44 s for a freeze).
 
 **What it does not give us.**
