@@ -159,10 +159,10 @@ A proof holds for the model, so the models are in turn validated against the des
           transition by transition with the Go code. Thirteen gaps were found, for example the 120~s rule of dosing, the
           replacement of a damaged pan and the missing state machines of Band Transport and the monitor, and all were closed.
     \item \emph{Measurements against bounds.} The measurements of \autoref{sec:evaluation} must lie inside the proven bounds,
-          otherwise a model is wrong. A crash was detected in at most 0.43~s and a freeze in at most 7.89~s, against the proven
-          8~s and the required 15~s. A crashed controller was back in at most 1.23~s, and a frozen one, restarted by the
-          supervisor, in about 15~s, against the proven 44~s and the required 60~s.
-          % TODO: replace "about 15 s" with the maximum of the full freeze run of 9 Dec.
+          otherwise a model is wrong. In 270 fault-injection runs, all passed, a crash was detected in at most 0.44~s and a
+          freeze in at most 7.70~s, against the proven 8~s and the required 15~s. A crashed controller was back in at most
+          1.70~s, and a frozen one, restarted by the supervisor, in at most 15.33~s, against the proven 44~s and the required
+          60~s.
     \item \emph{Continuous checks.} 143 unit tests, among them the relations between the timing values, and the fault scenarios
           run in the CI pipeline on every change.
 \end{itemize}
