@@ -66,17 +66,17 @@ crash one container, one freezes the baking tunnel, and two freeze two or three 
 until the factory is settled, injects the fault through the dashboard API, polls every 100 milliseconds and measures.
 Afterwards we ran the factory for two hours with doubled failure rates.
 
-**Slide 8 (0:55).** Exercise 9, the results. 269 of 270 runs passed; the one failure was a frozen BAT-MIX that came back after 70 seconds instead
-of 60, a timing race we did not investigate. A crash is detected in 0.3 seconds, a freeze in 6 to
-8 seconds, both inside the 15 seconds. Recovery took at most 1.2 seconds, the limit is 60. No pan was lost.
-In the two-hour run with doubled random failures the mean availability of the containers was 99.844 %, above 99.5 %, but the worst container, THM-DEP, was at 98.75 %, below it. The line made 3252 cakes per hour, 90 % of the maximum. The
+**Slide 8 (0:55).** Exercise 9, the results. All 270 runs passed. A crash is detected in 0.3 seconds, a freeze in 6 to
+8 seconds, both inside the 15 seconds. A crashed container is back in at most 1.7 seconds; a frozen one is restarted by
+the platform supervisor and back in at most 15.3 seconds, the limit is 60. No pan was lost.
+In the two-hour run with doubled random failures the mean availability of the containers was 99.996 %, and the worst container, FIN-WASH, was at 99.96 %, both above 99.5 %. The line made 3264 cakes per hour, 91 % of the maximum. The
 interesting result is the outage: about 25 seconds for almost every container. The line has to refill, so refill
 time, not detection or recovery, decides the availability.
 
 **Slide 9 (0:35).** We also tested the broker with up to 1600 simulated nodes, each sending a heartbeat every
 5 seconds, plus 50 handoffs per second. No message was lost and the 99th percentile delay stayed under 45
-milliseconds. So the first limit of the design is availability, not broker capacity. To conclude: detection and recovery are met, and the 99.5 % is met on average but not for the worst container, and model, code and experiment agree: UPPAAL found one defect and the
-experiment found another one, a queue restore that blocked THM-DEP, which we fixed. The limits are that the machines
+milliseconds. So the first limit of the design is availability, not broker capacity. To conclude: detection and recovery are met, and the 99.5 % is met for every container in our run, and model, code and experiment agree: UPPAAL found one defect and the
+experiments found two more, a queue restore that blocked THM-DEP and a band section that stayed halted after a hung station was restarted, which we fixed. The limits are that the machines
 are simulated, everything runs on one host, the failure rates are our choice, and 15 runs per scenario. Next
 steps are a real network, a broker cluster and measured failure rates. Thank you, we are happy to answer questions.
 
@@ -98,21 +98,18 @@ halts correctly when several stations fail together.
 pans in flight travel on and the next order comes on its own 22 s cycle. The spread is small, so it is a fixed delay
 of the simulated line and does not depend on which container fails.
 
-**Is the availability requirement met?** Only partly shown. In the 2 h run at doubled rates the mean container availability was
-99.844 %, above 99.5 %, but the worst container (THM-DEP) was at 98.752 %, below it, and two hours are not a month. The first run
-on 3 Nov gave 99.997 %, but that was a lucky draw: the failures are random, and the rerun drew 4 freezes and 16 crashes instead
-of 0 and 10. A freezing container stays down until the broker declares it dead and the crew repairs it, up to 55 s. What the run
-shows is that the line keeps producing (90 % of the maximum, no pan lost) while containers fail. The per-fault check is clear:
-detect at most 8 s, recover at most 1.2 s.
+**Is the availability requirement met?** In our run, yes, but two hours are not a month. In the 2 h run of 9 Dec at doubled
+rates the mean container availability was 99.996 % and the worst container (FIN-WASH) 99.958 %, both above 99.5 %. On 25 Nov,
+before the platform supervisor restarted frozen containers, the worst was 98.752 %: a frozen container stayed down until the
+crew repaired it, up to 55 s. The rates are our choice, and the 9 Dec run drew only one freeze. The per-fault check is clear:
+detect at most 8 s, recover at most 1.7 s after a crash and 15.3 s after a freeze.
 
-**What about the one failed run?** In the rerun it is `freeze-three-stations`, run 1: BAT-MIX was frozen together with two
-other stations and came back after about 70 s, the limit is 60 s. The broker sent a second death certificate and then the
-birth certificate arrived. The other 14 runs passed and on 3 Nov all 15 passed. We did not find the cause; our guess is a
-race between the old frozen connection and the new one of the same client, or load on the test machine. On 3 Nov the one
-failed run was a pan count taken while a pan was between two stations (a measurement artefact).
+**Did any run fail?** Not on 9 Dec: 270 of 270 passed. On 25 Nov one run failed (`freeze-three-stations`: BAT-MIX back after
+about 70 s, the limit is 60 s); then the test unpaused the frozen stations itself. Since the platform supervisor restarts a
+frozen container, that case did not happen again in 15 runs.
 
-**Why are some outages much longer than 25 s?** 6 of 269 runs had an outage above 35 s (up to 85 s), all in `crash-plm-wh`
-and `crash-bat-dose`, all in the first 25 minutes, while we were also using the machine for other work. We did not
+**Why are some outages much longer than 25 s?** 5 of the 225 crash runs had an outage above 35 s (up to 85 s), all in `crash-plm-wh`
+and `crash-bat-dose`, all in the first 25 minutes, as already on 25 Nov. We did not
 investigate it, so we cannot say if it is a real tail or load. The median stays 24.9 s and detection and recovery are not
 affected.
 
@@ -228,28 +225,30 @@ with a long tail, running the experiment on several machines.
 
 ### Why things failed or came out worse than expected
 
-**Why did the results of the rerun differ from 3 Nov?** Detection and recovery did not change (crash 0.34 s, at most 1.23 s). What
-changed is the random part. The 2 h run draws failures at random: on 3 Nov it drew 10 crashes and no freezes, on 25 Nov 16 crashes
+**Why did the availability change between the runs?** Detection and recovery of a crash did not change (0.33 s, at most 1.70 s). What
+changed is the random part, and on 9 Dec the restart of a frozen container. The 2 h run draws failures at random: on 3 Nov it drew 10 crashes and no freezes, on 25 Nov 16 crashes
 and 4 freezes. A frozen container stays down until the broker declares it dead and the crew has repaired it, so the outages were
 longer (up to 55 s against 1 s) and the availability lower (99.844 % against 99.997 %). The 3 Nov figure was a lucky draw and we
-do not quote it alone. In the 270 runs, 25 Nov also has one failed run and a few long outages that 3 Nov did not have.
+do not quote it alone. On 9 Dec the platform supervisor restarts a frozen container in about 15 s, and the run drew 1 freeze and 17
+crashes: 99.996 % mean, 99.958 % worst, longest container outage 2.0 s.
 
-**Why is the worst container below the 99.5 % of the requirement?** THM-DEP was down about 90 s in 7130 s of the run (98.752 %). The
-requirement is a monthly figure and our run is 2 h at doubled failure rates, so it cannot prove or disprove it. It shows that a
-single container with a few freezes can fall below the figure, and that the line still keeps producing (90 % of the maximum)
-and loses no pan. To meet the figure for every container we would need faster repair of a frozen container, for example a
-watchdog that restarts it without waiting for the crew.
+**Why was the worst container below the 99.5 % on 25 Nov?** THM-DEP was down about 90 s in 7130 s of that run (98.752 %): a frozen
+container waited for the crew. That is why we added the restart of a frozen container: MON detects it and asks the platform
+supervisor (in our setup the `ctl` container; in a plant the container platform, for example a Kubernetes liveness probe) to
+restart it. On 9 Dec every container was above 99.5 %. The requirement is a monthly figure, so two hours cannot prove it, and the
+result assumes that the supervisor always answers; without it a frozen container waits for Maintenance again.
 
-**Why did the one run fail, and did you fix it?** `freeze-three-stations`, run 1: BAT-MIX came back about 70 s after the freeze, the limit is
-60 s. The broker sent a second death certificate and then the birth certificate. We did not find the cause and we did not fix
-it. The two explanations we consider are a race between the old frozen connection and the new connection of the same client,
-or load on the test machine (we were also recording the screen and exporting slides at that time). To find out we would run the
-scenario 100 times on a quiet machine and read the Mosquitto and BAT-MIX logs around the second death certificate.
+**Why did one run fail on 25 Nov, and did you fix it?** `freeze-three-stations`, run 1: BAT-MIX came back about 70 s after the freeze, the limit is
+60 s. Then the test unpaused the frozen stations. We did not find the cause; a race between the old frozen connection and the new
+connection of the same client is our guess. Since 9 Dec the platform supervisor restarts a frozen container, and all 15 runs of
+that scenario passed. The 25 Nov failure stays in the data.
 
-**Does one failed run in 270 invalidate the result?** No, 269 of 270 passed, and the failed run is shown in the data, not removed. But
-it is a failure of the requirement of 60 s for that run, so we say that the requirement is met in 269 of 270 runs, not always.
+**What did the 9 Dec availability run find?** Its first attempt shipped no cake in two hours while the containers were up
+99.996 % of the time. FIN-PAL hung with its connection open (FC28); MON halted its band section and had it restarted, but did
+not release the section after the restart. We fixed MON, added a test and repeated the run. Two lessons: container availability
+alone does not show that the line produces, and the UPPAAL model does not cover a station that hangs with its connection open.
 
-**Why were 6 outages longer than 35 s, up to 85 s?** All six are in `crash-plm-wh` and `crash-bat-dose`, in the first 25 minutes of the run,
+**Why were 5 outages longer than 35 s, up to 85 s?** All five are in `crash-plm-wh` and `crash-bat-dose`, in the first 25 minutes of the run,
 when the machine was also busy with other work. The median of the same scenarios is 25 s. We did not investigate, so we cannot tell if
 it is a real tail of the system (for example a batter waiting 25 s in the queue and then being discarded and made again) or a
 load effect. We list it as a threat to validity.
@@ -263,15 +262,17 @@ node is back in time) under assumptions, for example that a container restarts i
 connection race or the load of the test machine. What UPPAAL found was a different defect (a queued batter could wait 108 s).
 
 **What does the failed run tell you about the architecture?** The failure detector (birth and death certificates) works, as detection is
-fast in all runs. The weak point is the reconnect after a freeze, when several stations come back together. A more robust design
-would use a unique session per connection and an explicit takeover, or a watchdog.
+fast in all runs. The weak point was the recovery of a frozen station, which needed the crew or the test. The restart by the
+platform supervisor removed it, at the price of a dependency on the platform: if the supervisor does not answer, a frozen
+station waits for Maintenance.
 
 ### About the process
 
 **What did you find with the rerun?** Two things. Before the experiment: THM-DEP got stuck at start because it tried to
 restore a queue of 1025 stale batches into a channel that is smaller; we made the restore not block and a batter of unknown
-age count as expired. In the experiment: detection and recovery are the same as on 3 Nov (crash 0.34 s, at most 1.23 s to
-recover), 269 of 270 passed, and we see a few long outages and one slow recovery that we did not explain.
+age count as expired. In the experiment of 25 Nov: detection and recovery of a crash as on 3 Nov, 269 of 270 passed, a few long outages
+and one slow recovery after a freeze. That slow freeze recovery led to the restart by the platform supervisor; with it all
+270 runs passed on 9 Dec.
 
 **What would you do differently?** Measure real failure rates, run on separate machines, and run more repetitions
 for the scenarios with a long tail (`crash-fin-pal` and others showed single runs about 5 s longer; the cause is not

@@ -459,7 +459,7 @@ Per scenario: see [freeze-fix-summary.txt](freeze-fix-summary.txt).
 ## 6. Observations and unexpected behaviour
 
 1. **The outage is about 25 s for almost every container**, much longer than detection or
-   recovery (under 1.2 s). The line has to refill: batter and pans in flight must travel
+   recovery of a crash (under 1.7 s). The line has to refill: batter and pans in flight must travel
    on, and the next order comes on its own cycle. The spread is small (median 24.9 s, p95
    25.0 s), so the refill is a fixed delay and does not depend on which container fails.
 2. **Some runs take about 5 s longer:** `crash-fin-pal` (median outage 29.9 s) and single
@@ -474,10 +474,13 @@ Per scenario: see [freeze-fix-summary.txt](freeze-fix-summary.txt).
 5. **Batter in flight is no longer lost.** BAT-MIX, BAT-INSP and THM-DEP save their queue, so
    a crash of them costs about 25 s like every other container (a BAT-INSP crash took 135 s
    before the queue was saved).
-6. **Random failures are mostly absorbed.** In 2 h at doubled rates about 260 events
-   happened, most handled by the station itself with a discard or a retry. Only 3 containers
-   went down, for 1 s each, and two failures needed the crew. The line made 3444 cakes/h, 96 %
-   of the maximum.
+6. **Random failures are mostly absorbed.** In 2 h at doubled rates (9 Dec) about 335 events
+   happened, most handled by the station itself with a discard or a retry. Only 4 containers
+   went down, for at most 2 s each, and three failures needed the crew. The line made 3264 cakes/h,
+   91 % of the maximum.
+7. **Container availability is not line availability.** The first 2 h run of 9 Dec had the
+   containers up 99.996 % of the time and shipped no cake: a band section stayed halted after a
+   hung station was restarted (section 5.3).
 
 ## 7. Threats to validity
 
@@ -486,8 +489,10 @@ Per scenario: see [freeze-fix-summary.txt](freeze-fix-summary.txt).
   line. Detection and recovery times depend only on the software and the broker.
 - One machine and one Docker host: no network delay, no competing load.
 - The failure rates are chosen, not measured (`docs/assumptions.md`, section 7). The
-  availability figure holds for these rates only. Two hours with 3 container outages is a
+  availability figure holds for these rates only. Two hours with 4 container outages is a
   small sample for the container-level figure.
+- A frozen container is restarted by the platform supervisor (`ctl` in this setup). The results
+  assume it always answers; without it a frozen container waits for Maintenance (ticket after 45 s).
 - Fifteen runs per scenario give a usable median and p95, but the tail beyond p95 is not seen.
 - "Recovered" means the birth certificate was received, not full capacity; "flow resumed"
   means the next pallet shipped.
