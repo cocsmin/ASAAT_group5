@@ -7,7 +7,7 @@ All other parameters keep the values of the models (estimated ones are marked in
 
 | Experiment | Parameter | Used | UPPAAL accepts | Margin | Queries |
 |---|---|---|---|---|---|
-| Supervision: how slow may a Docker restart be? | `RDMAX` (supervision) | 30 | up to 43 | 13 | `A[] (Env.Faulted && !Node.Online) imply t <= RESTORE`<br>`A[] not MON.Escalated` |
+| Supervision: how slow may a Docker restart be? | `RDMAX` (supervision) | 30 | up to 38 | 8 | `A[] (Env.Faulted && !Node.Online) imply t <= RESTORE`<br>`A[] not MON.Escalated` |
 | Supervision: how late may the broker declare a node dead? | `DEADAFTER` (supervision) | 8 | up to 15 | 7 | `A[] (Node.Down && MON.Watching) imply t <= DETECT` |
 | Batter: smallest safe batch-lost limit of dosing | `LOST` (batter) | 120 | from 44 | 76 | `A[] (Batch.Mixing || Batch.Inspecting || Batch.Holding) imply g <= LOST`<br>`A[] Dep.Took imply g <= LOST` |
 | Batter: largest wait T_batter | `T_batter` (batter) | 25 | up to 102 | 77 | `A[] (Batch.Mixing || Batch.Inspecting || Batch.Holding) imply g <= LOST`<br>`A[] Dep.Took imply g <= LOST` |

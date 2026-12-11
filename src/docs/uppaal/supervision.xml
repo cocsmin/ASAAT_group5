@@ -2,29 +2,43 @@
 <!DOCTYPE nta PUBLIC '-//Uppaal Team//DTD Flat System 1.1//EN' 'http://www.it.uu.se/research/group/darts/uppaal/flat-1_1.dtd'>
 <nta>
 <declaration>// seconds; estimated where the plant value is unknown
-const int HB = 5;          // heartbeat T_hb
+const int HB = 5;          // heartbeat T_hb, also the MQTT keep-alive
 const int DEADAFTER = 8;   // broker: 1.5 x keep-alive 5 s = 7.5 s, rounded up
 const int DETECT = 15;     // THM-REQ-72
 const int RESTORE = 60;    // THM-REQ-73
 const int ESCALATE = 45;   // MON escalates after this
-const int RDMIN = 1;       // Docker restart takes at least this
-const int RDMAX = 30;      // estimated upper bound of a restart
+const int RDMIN = 1;       // a container restart takes at least this
+const int RDMAX = 30;      // estimated upper bound of a restart (Docker or supervisor)
+const int RESTARTAFTER = 5; // MON asks the supervisor to restart a node dead for this long (timing.RestartAfter)
+const int SILENT = 14;     // MON: a node without heartbeat for longer than this is silent (timing.WatchdogLimit: 3 x T_hb - TICK; 15 s let a hung node be found after 16 s)
+const int TICK = 1;        // MON checks its watchdog once a second
+const bool FIXED = true;   // false: MON before 9 Dec, a birth certificate did not end the silence
 clock t;                   // observer: time since the fault
-chan hb, restart;
-broadcast chan crash, freeze, birth, ndeath, escalate;
+bool froze = false;        // observer: the fault was a freeze
+bool hung = false;         // observer: the fault was a hang
+bool ticket = false;       // MON opened a Maintenance ticket for the controller (FC28)
+bool wasSilent = false;    // MON: the node went silent and has not been released since
+bool isHung = false;       // the node is hung (its connection is still open)
+broadcast chan hb, ping;   // heartbeat (seen by the broker and MON) and MQTT keep-alive (broker only)
+chan ask;                  // MON asks the supervisor to restart a silent node
+broadcast chan crash, freeze, hang, birth, ndeath, escalate, restart; // restart is broadcast: Docker and the supervisor may both send it, the node takes the first
 </declaration>
 <template>
 <name>Node</name>
 <declaration>clock x;</declaration>
-<location id="Node_Starting" x="300" y="0"><name x="280" y="18">Starting</name><label kind="invariant" x="280" y="36">x &lt;= 1</label></location>
-<location id="Node_Online" x="-150" y="173"><name x="-170" y="191">Online</name><label kind="invariant" x="-170" y="209">x &lt;= HB</label></location>
-<location id="Node_Down" x="-150" y="-173"><name x="-170" y="-155">Down</name></location>
+<location id="Node_Online" x="0" y="0"><name x="-20" y="18">Online</name><label kind="invariant" x="-20" y="36">x &lt;= HB</label></location>
+<location id="Node_Down" x="-340" y="-220"><name x="-360" y="-202">Down</name></location>
+<location id="Node_Starting" x="340" y="-220"><name x="320" y="-202">Starting</name><label kind="invariant" x="320" y="-184">x &lt;= 1</label></location>
+<location id="Node_Hung" x="340" y="180"><name x="320" y="198">Hung</name><label kind="invariant" x="320" y="216">x &lt;= HB</label></location>
 <init ref="Node_Online"/>
-<transition><source ref="Node_Starting"/><target ref="Node_Online"/><label kind="synchronisation" x="39" y="58">birth!</label></transition>
-<transition><source ref="Node_Online"/><target ref="Node_Online"/><label kind="guard" x="-261" y="123">x &gt;= HB</label><label kind="synchronisation" x="-261" y="139">hb!</label><label kind="assignment" x="-261" y="155">x = 0</label><nail x="-105" y="118"/><nail x="-195" y="118"/></transition>
-<transition><source ref="Node_Online"/><target ref="Node_Down"/><label kind="synchronisation" x="-87" y="3">crash?</label><nail x="-90" y="0"/></transition>
-<transition><source ref="Node_Online"/><target ref="Node_Down"/><label kind="synchronisation" x="-278" y="4">freeze?</label><nail x="-210" y="0"/></transition>
-<transition><source ref="Node_Down"/><target ref="Node_Starting"/><label kind="synchronisation" x="26" y="-72">restart?</label><label kind="assignment" x="26" y="-56">x = 0</label></transition>
+<transition><source ref="Node_Starting"/><target ref="Node_Online"/><label kind="synchronisation" x="127" y="-140">birth!</label></transition>
+<transition><source ref="Node_Online"/><target ref="Node_Online"/><label kind="guard" x="-32" y="-107">x &gt;= HB</label><label kind="synchronisation" x="-32" y="-91">hb!</label><label kind="assignment" x="-32" y="-75">x = 0</label><nail x="45" y="-55"/><nail x="-45" y="-55"/></transition>
+<transition><source ref="Node_Online"/><target ref="Node_Down"/><label kind="synchronisation" x="-160" y="-187">crash?</label><nail x="-137" y="-160"/></transition>
+<transition><source ref="Node_Online"/><target ref="Node_Down"/><label kind="synchronisation" x="-241" y="-48">freeze?</label><nail x="-203" y="-60"/></transition>
+<transition><source ref="Node_Online"/><target ref="Node_Hung"/><label kind="synchronisation" x="91" y="114">hang?</label><label kind="assignment" x="91" y="130">isHung = true</label></transition>
+<transition><source ref="Node_Hung"/><target ref="Node_Hung"/><label kind="guard" x="386" y="130">x &gt;= HB</label><label kind="synchronisation" x="386" y="146">ping!</label><label kind="assignment" x="386" y="162">x = 0</label><nail x="385" y="125"/><nail x="295" y="125"/></transition>
+<transition><source ref="Node_Hung"/><target ref="Node_Starting"/><label kind="synchronisation" x="344" y="-36">restart?</label><label kind="assignment" x="344" y="-20">x = 0, isHung = false</label></transition>
+<transition><source ref="Node_Down"/><target ref="Node_Starting"/><label kind="synchronisation" x="-37" y="-216">restart?</label><label kind="assignment" x="-37" y="-200">x = 0</label></transition>
 </template>
 <template>
 <name>Broker</name>
@@ -33,23 +47,31 @@ broadcast chan crash, freeze, birth, ndeath, escalate;
 <location id="Broker_Notify" x="-150" y="173"><name x="-170" y="191">Notify</name><committed/></location>
 <location id="Broker_Dead" x="-150" y="-173"><name x="-170" y="-155">Dead</name></location>
 <init ref="Broker_Alive"/>
-<transition><source ref="Broker_Alive"/><target ref="Broker_Alive"/><label kind="synchronisation" x="276" y="-121">hb?</label><label kind="assignment" x="276" y="-105">y = 0</label><nail x="345" y="-55"/><nail x="255" y="-55"/></transition>
-<transition><source ref="Broker_Alive"/><target ref="Broker_Alive"/><label kind="synchronisation" x="272" y="-176">birth?</label><label kind="assignment" x="272" y="-160">y = 0</label><nail x="345" y="-140"/><nail x="255" y="-140"/></transition>
-<transition><source ref="Broker_Alive"/><target ref="Broker_Notify"/><label kind="synchronisation" x="39" y="58">crash?</label></transition>
+<transition><source ref="Broker_Alive"/><target ref="Broker_Alive"/><label kind="synchronisation" x="345" y="-49">hb?</label><label kind="assignment" x="345" y="-33">y = 0</label><nail x="345" y="-55"/><nail x="255" y="-55"/></transition>
+<transition><source ref="Broker_Alive"/><target ref="Broker_Alive"/><label kind="synchronisation" x="276" y="-176">ping?</label><label kind="assignment" x="276" y="-160">y = 0</label><nail x="345" y="-140"/><nail x="255" y="-140"/></transition>
+<transition><source ref="Broker_Alive"/><target ref="Broker_Alive"/><label kind="synchronisation" x="272" y="-261">birth?</label><label kind="assignment" x="272" y="-245">y = 0</label><nail x="345" y="-225"/><nail x="255" y="-225"/></transition>
+<transition><source ref="Broker_Alive"/><target ref="Broker_Notify"/><label kind="synchronisation" x="70" y="150">crash?</label><nail x="97" y="143"/></transition>
+<transition><source ref="Broker_Alive"/><target ref="Broker_Notify"/><label kind="guard" x="69" y="32">isHung</label><label kind="synchronisation" x="69" y="48">restart?</label><nail x="53" y="30"/></transition>
 <transition><source ref="Broker_Notify"/><target ref="Broker_Dead"/><label kind="synchronisation" x="-146" y="-8">ndeath!</label></transition>
 <transition><source ref="Broker_Alive"/><target ref="Broker_Dead"/><label kind="guard" x="-12" y="-19">y &gt;= DEADAFTER</label><label kind="synchronisation" x="-12" y="-3">ndeath!</label><nail x="53" y="-30"/></transition>
 <transition><source ref="Broker_Dead"/><target ref="Broker_Alive"/><label kind="synchronisation" x="71" y="-182">birth?</label><label kind="assignment" x="71" y="-166">y = 0</label><nail x="97" y="-143"/></transition>
 </template>
 <template>
 <name>MON</name>
-<declaration>clock z;</declaration>
-<location id="MON_Watching" x="300" y="0"><name x="280" y="18">Watching</name></location>
-<location id="MON_Failed" x="-150" y="173"><name x="-170" y="191">Failed</name><label kind="invariant" x="-170" y="209">z &lt;= ESCALATE</label></location>
-<location id="MON_Escalated" x="-150" y="-173"><name x="-170" y="-155">Escalated</name></location>
+<declaration>clock z, w;</declaration>
+<location id="MON_Watching" x="0" y="0"><name x="-20" y="18">Watching</name><label kind="invariant" x="-20" y="36">w &lt;= SILENT + TICK</label></location>
+<location id="MON_Failed" x="340" y="200"><name x="320" y="218">Failed</name><label kind="invariant" x="320" y="236">z &lt;= ESCALATE</label></location>
+<location id="MON_Escalated" x="600" y="400"><name x="580" y="418">Escalated</name></location>
+<location id="MON_Silent" x="-340" y="200"><name x="-360" y="218">Silent</name></location>
+<location id="MON_Stuck" x="80" y="420"><name x="60" y="438">Stuck</name></location>
 <init ref="MON_Watching"/>
-<transition><source ref="MON_Watching"/><target ref="MON_Failed"/><label kind="synchronisation" x="18" y="-10">ndeath?</label><label kind="assignment" x="18" y="6">z = 0</label><nail x="53" y="30"/></transition>
-<transition><source ref="MON_Failed"/><target ref="MON_Watching"/><label kind="synchronisation" x="70" y="150">birth?</label><nail x="97" y="143"/></transition>
-<transition><source ref="MON_Failed"/><target ref="MON_Escalated"/><label kind="guard" x="-146" y="-16">z &gt;= ESCALATE</label><label kind="synchronisation" x="-146" y="0">escalate!</label></transition>
+<transition><source ref="MON_Watching"/><target ref="MON_Watching"/><label kind="synchronisation" x="-24" y="-91">hb?</label><label kind="assignment" x="-24" y="-75">w = 0</label><nail x="45" y="-55"/><nail x="-45" y="-55"/></transition>
+<transition><source ref="MON_Watching"/><target ref="MON_Failed"/><label kind="synchronisation" x="79" y="162">ndeath?</label><label kind="assignment" x="79" y="178">z = 0</label><nail x="140" y="152"/></transition>
+<transition><source ref="MON_Watching"/><target ref="MON_Silent"/><label kind="guard" x="-350" y="-4">w &gt; SILENT</label><label kind="synchronisation" x="-350" y="12">ask!</label><label kind="assignment" x="-350" y="28">ticket = true, wasSilent = true</label></transition>
+<transition><source ref="MON_Silent"/><target ref="MON_Failed"/><label kind="synchronisation" x="-32" y="204">ndeath?</label><label kind="assignment" x="-32" y="220">z = 0</label></transition>
+<transition><source ref="MON_Failed"/><target ref="MON_Watching"/><label kind="guard" x="167" y="-41">FIXED || !wasSilent</label><label kind="synchronisation" x="167" y="-25">birth?</label><label kind="assignment" x="167" y="-9">w = 0, wasSilent = false</label><nail x="200" y="48"/></transition>
+<transition><source ref="MON_Failed"/><target ref="MON_Stuck"/><label kind="guard" x="82" y="241">!FIXED &amp;&amp; wasSilent</label><label kind="synchronisation" x="82" y="257">birth?</label></transition>
+<transition><source ref="MON_Failed"/><target ref="MON_Escalated"/><label kind="guard" x="380" y="325">z &gt;= ESCALATE</label><label kind="synchronisation" x="380" y="341">escalate!</label></transition>
 </template>
 <template>
 <name>Docker</name>
@@ -57,9 +79,21 @@ broadcast chan crash, freeze, birth, ndeath, escalate;
 <location id="Docker_Idle" x="300" y="0"><name x="280" y="18">Idle</name></location>
 <location id="Docker_Restarting" x="-300" y="0"><name x="-320" y="18">Restarting</name><label kind="invariant" x="-320" y="36">d &lt;= RDMAX</label></location>
 <init ref="Docker_Idle"/>
-<transition><source ref="Docker_Idle"/><target ref="Docker_Restarting"/><label kind="synchronisation" x="-18" y="131">crash?</label><label kind="assignment" x="-18" y="147">d = 0</label><nail x="0" y="120"/></transition>
-<transition><source ref="Docker_Idle"/><target ref="Docker_Restarting"/><label kind="synchronisation" x="-32" y="-36">freeze?</label><label kind="assignment" x="-32" y="-20">d = 0</label><nail x="0" y="0"/></transition>
-<transition><source ref="Docker_Restarting"/><target ref="Docker_Idle"/><label kind="guard" x="-58" y="-169">d &gt;= RDMIN</label><label kind="synchronisation" x="-58" y="-153">restart!</label><nail x="0" y="-120"/></transition>
+<transition><source ref="Docker_Idle"/><target ref="Docker_Restarting"/><label kind="synchronisation" x="-24" y="69">crash?</label><label kind="assignment" x="-24" y="85">d = 0</label><nail x="0" y="60"/></transition>
+<transition><source ref="Docker_Restarting"/><target ref="Docker_Idle"/><label kind="guard" x="-51" y="-104">d &gt;= RDMIN</label><label kind="synchronisation" x="-51" y="-88">restart!</label><nail x="0" y="-60"/></transition>
+</template>
+<template>
+<name>Supervisor</name>
+<declaration>clock s;</declaration>
+<location id="Supervisor_Idle" x="300" y="0"><name x="280" y="18">Idle</name></location>
+<location id="Supervisor_Waiting" x="-150" y="173"><name x="-170" y="191">Waiting</name><label kind="invariant" x="-170" y="209">s &lt;= RESTARTAFTER</label></location>
+<location id="Supervisor_Restarting" x="-150" y="-173"><name x="-170" y="-155">Restarting</name><label kind="invariant" x="-170" y="-137">s &lt;= RDMAX</label></location>
+<init ref="Supervisor_Idle"/>
+<transition><source ref="Supervisor_Idle"/><target ref="Supervisor_Waiting"/><label kind="synchronisation" x="67" y="151">ndeath?</label><label kind="assignment" x="67" y="167">s = 0</label><nail x="97" y="143"/></transition>
+<transition><source ref="Supervisor_Waiting"/><target ref="Supervisor_Idle"/><label kind="synchronisation" x="0" y="73">birth?</label><nail x="53" y="30"/></transition>
+<transition><source ref="Supervisor_Waiting"/><target ref="Supervisor_Restarting"/><label kind="guard" x="-146" y="-16">s &gt;= RESTARTAFTER</label><label kind="assignment" x="-146" y="0">s = 0</label></transition>
+<transition><source ref="Supervisor_Idle"/><target ref="Supervisor_Restarting"/><label kind="synchronisation" x="27" y="-23">ask?</label><label kind="assignment" x="27" y="-7">s = 0</label><nail x="53" y="-30"/></transition>
+<transition><source ref="Supervisor_Restarting"/><target ref="Supervisor_Idle"/><label kind="guard" x="55" y="-184">s &gt;= RDMIN</label><label kind="synchronisation" x="55" y="-168">restart!</label><nail x="97" y="-143"/></transition>
 </template>
 <template>
 <name>Env</name>
@@ -67,8 +101,9 @@ broadcast chan crash, freeze, birth, ndeath, escalate;
 <location id="Env_Idle" x="300" y="0"><name x="280" y="18">Idle</name></location>
 <location id="Env_Faulted" x="-300" y="0"><name x="-320" y="18">Faulted</name></location>
 <init ref="Env_Idle"/>
-<transition><source ref="Env_Idle"/><target ref="Env_Faulted"/><label kind="synchronisation" x="-24" y="-101">crash!</label><label kind="assignment" x="-24" y="-85">t = 0</label><nail x="0" y="-60"/></transition>
-<transition><source ref="Env_Idle"/><target ref="Env_Faulted"/><label kind="synchronisation" x="-27" y="70">freeze!</label><label kind="assignment" x="-27" y="86">t = 0</label><nail x="0" y="60"/></transition>
+<transition><source ref="Env_Idle"/><target ref="Env_Faulted"/><label kind="synchronisation" x="-18" y="-163">crash!</label><label kind="assignment" x="-18" y="-147">t = 0</label><nail x="0" y="-120"/></transition>
+<transition><source ref="Env_Idle"/><target ref="Env_Faulted"/><label kind="synchronisation" x="-83" y="-36">freeze!</label><label kind="assignment" x="-83" y="-20">t = 0, froze = true</label><nail x="0" y="0"/></transition>
+<transition><source ref="Env_Idle"/><target ref="Env_Faulted"/><label kind="synchronisation" x="-61" y="149">hang!</label><label kind="assignment" x="-61" y="165">t = 0, hung = true</label><nail x="0" y="120"/></transition>
 </template>
-<system>system Node, Broker, MON, Docker, Env;</system>
+<system>system Node, Broker, MON, Docker, Supervisor, Env;</system>
 </nta>

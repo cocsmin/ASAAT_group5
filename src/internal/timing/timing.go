@@ -11,9 +11,11 @@ const (
 	// Supervision (wall-clock).
 	Heartbeat      = 5 * time.Second  // T_hb, one value for every system
 	WatchdogMisses = 3                // heartbeats missed before a node counts as silent (THM-REQ-72)
+	WatchdogTick   = 1 * time.Second  // MON checks the heartbeats this often; a node is silent after WatchdogMisses x T_hb minus one tick, so it is found within THM-REQ-72 (UPPAAL supervision model)
 	DetectLimit    = 15 * time.Second // THM-REQ-72: a stopped controller is detected within this
 	KeepAlive      = 5 * time.Second  // MQTT keep-alive: the broker declares a node dead after 1.5 x this
 	RestoreLimit   = 60 * time.Second // THM-REQ-73: back to normal within this after a repair
+	RestartAfter   = 5 * time.Second  // a dead node that has not restarted by itself after this (a frozen container) is restarted by the supervisor
 	MonDeadAfter   = 45 * time.Second // a container that has not restarted by itself after this is escalated
 	DBTimeout      = 3 * time.Second  // every database call, so a station carries on while a database is off
 	EventRetry     = 1 * time.Second  // outbox delivery attempts
@@ -32,3 +34,8 @@ const (
 	BufferWait     = 40 * time.Second
 	Compression    = int(RealBufferWait / BufferWait) // 45: one simulated second stands for 45 real seconds
 )
+
+// WatchdogLimit is how long MON waits for a heartbeat before it marks a node silent. The watchdog
+// only looks once per WatchdogTick, so it subtracts one tick: a node that stops just after a check
+// is still found within WatchdogMisses x hb (found by the UPPAAL supervision model, 11 Dec).
+func WatchdogLimit(hb time.Duration) time.Duration { return WatchdogMisses*hb - WatchdogTick }

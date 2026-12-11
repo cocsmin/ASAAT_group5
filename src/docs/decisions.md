@@ -78,7 +78,7 @@ These close open items of the alignment baseline. Change them in one place each.
 | Open item | Choice | Where |
 |---|---|---|
 | Who creates the batch ID | PLM creates it with the production order (`B0001`); a re-started batch gets a suffix (`B0001-2`). It travels in every signal and pan document. | `internal/plm` |
-| Heartbeat interval | One value, `HEARTBEAT_SECONDS`, default 5 s. The monitor declares a node silent after three missed beats (so it is above the fault report latency P5). | `internal/svc`, `internal/mon` |
+| Heartbeat interval | One value, `HEARTBEAT_SECONDS`, default 5 s. The monitor declares a node silent after three missed beats minus its 1 s check interval, 14 s, so it is found within the 15 s of THM-REQ-72 (found by the UPPAAL supervision model, 11 Dec). | `internal/svc`, `internal/mon` |
 | Who sends and receives "Band state change" | **Band Transport (BT)** sends it to THM, FIN and MON, with the state of all five sections (the monitor additionally gets the detail "fault"). MON no longer owns the band; it sends BT the "Section command" (halt, slow, run) and "Target speed". | `internal/bt`, `internal/mon` |
 | Target weight and tolerance to FIN's weight check | Carried in the order signal (`fillTarget`, `fillTol`). | `internal/plm` |
 | "Repair confirmed" | Sent by `mon` when the Maintenance ticket is closed on the dashboard; carries `machineId`. | `internal/mon` |
@@ -150,6 +150,10 @@ PLM or MON state machine yet.
 - **Component control.** The dashboard switches parts on and off through a
   control service: the `ctl` container in Docker (opt-in profile `demo`, it holds
   the Docker socket) or the dev launcher. The monitor cannot switch itself off.
+  Since 9 Dec `ctl` also stands in for the platform supervisor: MON asks it to
+  restart a frozen container (`SUPERVISOR_URL`). This is a job of the container
+  platform, not of the factory (in a plant, for example, a Kubernetes liveness probe),
+  so the factory design and its diagrams do not show it; the deployment view does.
 - **Lost orders.** An order that batter preparation received but had not yet started
   is lost when it crashes. PLM sends an order again after 40 s without an ingredient
   request, and BAT ignores an order id it already has. A batch lost in the middle
@@ -213,8 +217,9 @@ Claude, the group still has to confirm them)
   assumption of the model, kept on purpose: without it the model has a race (a release that
   arrives while a section is still passing the halt on) that the code cannot have.
 - Supervision: Docker starts at the fault, not at the death certificate, as in the code for a
-  crash. After a freeze nobody restarts the container (the scenario unpauses it), so the 1 to
-  30 s delay is an assumption about the response, not a property of the code.
+  crash. After a freeze the restart is asked by MON once the death certificate is 5 s old
+  (since 9 Dec: the platform supervisor, `ctl` in our setup, restarts the frozen container, about 14 s after the freeze in
+  total), so the 1 to 30 s delay of the model still covers it.
 - Estimated values, marked as such in the models: restart delay 1 to 30 s, message delay 1 s,
   state copy up to 6 s old, depositing stopped up to 60 s. `DEPSTART = 24` comes from the code
   (24 pans of 1 s per batch).

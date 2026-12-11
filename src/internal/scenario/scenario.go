@@ -391,16 +391,15 @@ func freeze(e *env) error {
 	}
 	e.rec("detect_s", d.Seconds())
 	e.logf("broker declared THM-BAKE dead after %.1fs, MON told BT to halt its band sections (bound %s)", d.Seconds(), detectBound)
-	_ = time.Since(t0)
-	if err := e.act("unpause", "thm-bake"); err != nil {
-		return err
-	}
-	e.logf("THM unfrozen")
+	// Nobody unfreezes it: MON has the supervisor restart the frozen container.
 	if _, _, err := e.waitEvent(since, recoverBound, "THM-BAKE back", func(x event) bool {
 		return x.Code == "FC27" && strings.HasPrefix(x.Reason, "THM-BAKE container is back")
 	}); err != nil {
-		return err
+		_ = e.act("unpause", "thm-bake")
+		return fmt.Errorf("not recovered within %s: %w", recoverBound, err)
 	}
+	e.rec("recover_s", time.Since(t0).Seconds())
+	e.logf("THM-BAKE restarted by the supervisor and back after %.1fs (bound %s)", time.Since(t0).Seconds(), recoverBound)
 	if err := e.settle(); err != nil {
 		return err
 	}
@@ -833,15 +832,13 @@ func bandHalt(e *env) error {
 		return fmt.Errorf("the sections behind the baking tunnel must keep running, got %v", sec)
 	}
 	e.logf("S1 and S2 halted after %.1fs, S3 to S5 still run: %v", d.Seconds(), sec)
-	if err := e.act("unpause", "thm-bake"); err != nil {
-		return err
+	// Nobody unfreezes it: MON has the supervisor restart the frozen container.
+	if _, err = e.waitFor("all sections run again", recoverBound, func() bool { return e.allSections("run") }); err != nil {
+		_ = e.act("unpause", "thm-bake")
+		return fmt.Errorf("sections not released after THM-BAKE was restarted: %w (now %v)", err, e.sections())
 	}
-	d, err = e.waitFor("all sections run again", recoverBound, func() bool { return e.allSections("run") })
-	if err != nil {
-		return fmt.Errorf("sections not released after THM-BAKE returned: %w (now %v)", err, e.sections())
-	}
-	e.rec("recover_s", d.Seconds())
-	e.logf("THM-BAKE back, all sections run again after %.1fs", d.Seconds())
+	e.rec("recover_s", time.Since(e.faultAt).Seconds())
+	e.logf("THM-BAKE restarted by the supervisor, all sections run again %.1fs after the freeze", time.Since(e.faultAt).Seconds())
 	return e.flowResumes(180 * time.Second)
 }
 
@@ -1030,21 +1027,23 @@ func freezeMany(e *env, nodes []string, expect func([]string) bool) error {
 		return fmt.Errorf("sections are %v: %w", now, err)
 	}
 	e.logf("sections while they are away: %v", e.sections())
-	unfreeze()
+	// Nobody unfreezes them: MON has the supervisor restart each frozen container.
 	for _, n := range nodes {
 		n := n
 		if _, _, err := e.waitEvent(since, recoverBound, n+" back", func(x event) bool {
 			return x.Code == "FC27" && strings.HasPrefix(x.Reason, n+" container is back")
 		}); err != nil {
+			unfreeze()
 			return fmt.Errorf("%s did not come back within %s: %w", n, recoverBound, err)
 		}
 	}
-	d, err := e.waitFor("all sections run again", recoverBound, func() bool { return e.allSections("run") })
-	if err != nil {
+	back := time.Since(e.faultAt)
+	e.rec("recover_s", back.Seconds())
+	e.logf("all %d restarted by the supervisor and back after %.1fs (bound %s)", len(nodes), back.Seconds(), recoverBound)
+	if _, err := e.waitFor("all sections run again", recoverBound, func() bool { return e.allSections("run") }); err != nil {
 		return fmt.Errorf("sections not released: %w (now %v)", err, e.sections())
 	}
-	e.rec("recover_s", d.Seconds())
-	e.logf("all back, sections run again after %.1fs", d.Seconds())
+	e.logf("sections run again %.1fs after the freeze", time.Since(e.faultAt).Seconds())
 	if err := e.settle(); err != nil {
 		return err
 	}

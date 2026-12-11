@@ -259,9 +259,5 @@ analysis project. The reason is part of the entry so the report can state it.
 
 ## Report
 
-1. **Done 24 Nov:** a draft of every section of the template, with the numbers and the references to the
-   documents, is in [docs/report-draft.md](docs/report-draft.md): problem, use case, QAS, modelling, formal
-   verification, the four evaluation subsections (with the pilot calculation), conclusion, contributions.
-2. **For the group:** related work (needs the papers you read), the authors in the template, and pasting the
-   draft into `report/GroupTemplate/conference_101719.tex`. The contributions table is filled from the git history;
-   check it.
+1. The report is written in the group's Overleaf project only; the repository keeps no copy of it, so there are no
+   duplicates to keep in step. Numbers in the report come from the documents in `docs/` (experiment, UPPAAL models).

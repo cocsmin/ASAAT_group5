@@ -71,6 +71,13 @@ FAULT_RATE=2 CREW_SECONDS=40 docker compose up -d
 go run ./cmd/scenario availability -duration 2h
 ```
 
+Recovery of a freeze (since 9 Dec): Docker only restarts a process that exits, and a frozen
+process stays alive. In the runs of 3 Nov and 25 Nov the runner therefore unpaused the
+container itself after detection, and `recover_s` of a freeze was not a real recovery time.
+Since 9 Dec nobody unpauses it: MON asks the supervisor (`ctl`) to restart a node that died
+and is not back after 5 s, or that went silent (FC28), and `recover_s` of a freeze is measured
+from the freeze to the new birth certificate, as for a crash (see section 5.3).
+
 Why this design: each container is hit once, so a weak container shows. Crash and freeze
 are different mechanisms (the broker's Last Will fires at once on a crash; a frozen
 process is only found when keep-alives stop). Multi-station freezes show whether the
@@ -386,10 +393,73 @@ Per scenario (seconds):
 | freeze-three-stations | 15 | 14 | flow_resume_s | 13.80 | 14.85 | 15.27 | 18.70 | 19.99 |
 | freeze-three-stations | 15 | 14 | pans_lost | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 
+### 5.3 Full rerun on 9 Dec 2026 (supervisor restarts a frozen station)
+
+All 18 scenarios, 15 runs each, were run again on 9 Dec (14:06 to 16:09 local time) on a freshly built stack with the code
+of the `freeze-recovery` branch: MON asks the supervisor (`ctl`) to restart a node that the broker declared dead, so a
+frozen station is now brought back by the system and not by the test. Data:
+[experiment-results-freeze-fix.csv](experiment-results-freeze-fix.csv), summary
+[freeze-fix-summary.txt](freeze-fix-summary.txt), log [freeze-fix.log](freeze-fix.log). **All 270 runs passed.**
+
+| Measure | 25 Nov | 9 Dec |
+|---|---|---|
+| runs passed | 269 of 270 | 270 of 270 |
+| crash: time to detect, mean (max) | 0.34 s (0.43 s) | 0.33 s (0.44 s) |
+| crash: time to recover, mean (max) | 0.87 s (1.23 s) | 0.85 s (1.70 s) |
+| freeze: time to detect, mean (max) | 7.1 s (7.89 s) for one station | 6.9 s (7.70 s) |
+| freeze: time to recover, mean (max) | not measured (the test unpaused the station) | 14.4 s (15.33 s) |
+| pans lost | 0 | 0 |
+| crash: outage, median (mean, p95) | 24.9 s (26.7 s, 30 s) | 24.9 s (26.4 s, 30.0 s) |
+
+Detection and recovery are inside the requirements (15 s and 60 s) and inside the bounds proven with UPPAAL (8 s for
+detection, 44 s for a frozen station to be back). A frozen station is back about 14 s after the freeze: about 7 s until the
+broker declares it dead, then the supervisor's restart. Freezing three stations at once took longest (median 15.1 s, max
+15.33 s), because the supervisor restarts them one after the other. The run of 25 Nov that failed (`freeze-three-stations`,
+BAT-MIX back after 70 s) did not happen again in 15 runs.
+
+**Long outages:** 5 of the 225 crash runs had an outage above 35 s (`crash-plm-wh` 85 s and 40 s, `crash-bat-dose` 55 s
+three times), again in the first 25 minutes and again in the scenarios of PLM-WH and BAT-DOSE, as on 25 Nov. Since the
+pattern came back in the same scenarios at the same point of the experiment, machine load alone is a less likely
+explanation than we assumed on 25 Nov; the cause was still not investigated. Detection and recovery are not affected.
+
+**First availability run of 9 Dec (16:13 to 18:13) is not valid** ([availability-run-freeze-fix-stalled.log](availability-run-freeze-fix-stalled.log)):
+the line shipped no cake in two hours, while the containers were available 99.996 % of the time. During the warm-up,
+FIN-PAL froze by itself (FC28). An FC28 freeze stops the heartbeats but keeps the connection, so the monitor marked FIN-PAL
+silent and halted band section 5 before any death certificate came; then the supervisor restarted it. The monitor kept
+FIN-PAL in its list of silent nodes after the new birth certificate, and released the sections only for a heartbeat of
+a node whose status was still "silent", so section 5 stayed halted for good. The fault-injection scenarios did not find
+this: they freeze with `docker pause`, where the broker sends the death certificate first. Fixed in `mon.go` (a birth
+certificate ends the silence and releases the sections; the maintenance ticket stays open), with a unit test, and checked on
+the stack: FIN-PAL frozen, restarted by the supervisor, section 5 running again 0.8 s after the restart. The run also
+shows that container availability alone does not show whether the line produces: the line measure is needed.
+
+**Availability run of 9 Dec with the fix (2 h, `FAULT_RATE=2`, `CREW_SECONDS=40`, 18:33 to 20:33)** ([availability-run-freeze-fix.log](availability-run-freeze-fix.log)):
+
+| Measure | 25 Nov | 9 Dec |
+|---|---|---|
+| Container availability, mean | 99.844 % | 99.996 % |
+| Container availability, worst | 98.752 % (THM-DEP) | 99.958 % (FIN-WASH) |
+| Line availability (a pallet leaves at least every 1m15s) | 99.94 % | 99.79 % |
+| Container outages | 10, mean 18.0 s, longest 55.5 s | 4, mean 1.3 s, longest 2.0 s |
+| Repairs by the crew | 6, mean 44 s | 3, mean 44 s |
+| Throughput | 3252 cakes/h (90 %) | 3264 cakes/h (91 %) |
+| Pans at the end | 96 of 96 | 96 of 96 |
+| Random container crashes (FC27) / freezes (FC28) | 16 / 4 | 17 / 1 |
+
+Both container figures are now above the 99.5 % of THM-REQ-71, the worst container included. The 25 Nov run was below
+because a frozen container stayed down until the crew repaired it (up to 55.5 s); with the supervisor it is restarted
+in about 15 s, and the longest container outage of this run is 2.0 s. This run drew one freeze against four, so part of
+the difference is the random draw. The line availability is lower than on 25 Nov (99.79 % against 99.94 %, about 15 s in
+total without a pallet for more than 1m15s, all after 1h10m): line stops come from the refill after an outage and from
+faults inside the stations, not only from container outages. No pan was lost. The same limits as for the earlier runs
+hold: two hours at doubled rates is not a month, and the rates are chosen.
+
+Per scenario: see [freeze-fix-summary.txt](freeze-fix-summary.txt).
+
 ## 6. Observations and unexpected behaviour
 
 1. **The outage is about 25 s for almost every container**, much longer than detection or
-   recovery (under 1.2 s). The line has to refill: batter and pans in flight must travel
+   recovery of a crash (under 1.7 s). The line has to refill: batter and pans in flight must travel
    on, and the next order comes on its own cycle. The spread is small (median 24.9 s, p95
    25.0 s), so the refill is a fixed delay and does not depend on which container fails.
 2. **Some runs take about 5 s longer:** `crash-fin-pal` (median outage 29.9 s) and single
@@ -404,10 +474,13 @@ Per scenario (seconds):
 5. **Batter in flight is no longer lost.** BAT-MIX, BAT-INSP and THM-DEP save their queue, so
    a crash of them costs about 25 s like every other container (a BAT-INSP crash took 135 s
    before the queue was saved).
-6. **Random failures are mostly absorbed.** In 2 h at doubled rates about 260 events
-   happened, most handled by the station itself with a discard or a retry. Only 3 containers
-   went down, for 1 s each, and two failures needed the crew. The line made 3444 cakes/h, 96 %
-   of the maximum.
+6. **Random failures are mostly absorbed.** In 2 h at doubled rates (9 Dec) about 335 events
+   happened, most handled by the station itself with a discard or a retry. Only 4 containers
+   went down, for at most 2 s each, and three failures needed the crew. The line made 3264 cakes/h,
+   91 % of the maximum.
+7. **Container availability is not line availability.** The first 2 h run of 9 Dec had the
+   containers up 99.996 % of the time and shipped no cake: a band section stayed halted after a
+   hung station was restarted (section 5.3).
 
 ## 7. Threats to validity
 
@@ -416,8 +489,15 @@ Per scenario (seconds):
   line. Detection and recovery times depend only on the software and the broker.
 - One machine and one Docker host: no network delay, no competing load.
 - The failure rates are chosen, not measured (`docs/assumptions.md`, section 7). The
-  availability figure holds for these rates only. Two hours with 3 container outages is a
+  availability figure holds for these rates only. Two hours with 4 container outages is a
   small sample for the container-level figure.
+- A frozen container is restarted by the platform supervisor (`ctl` in this setup). The results
+  assume it always answers; without it a frozen container waits for Maintenance (ticket after 45 s).
+- After the runs (11 Dec) the UPPAAL model showed that MON's heartbeat watchdog could find a hung
+  controller (FC28) after 16 s instead of 15 s; it now marks a node silent after 14 s. The runs were
+  not repeated: the fault-injection scenarios freeze with `docker pause`, which the broker's death
+  certificate catches after 7.5 s, before the watchdog; the availability run had one FC28 event,
+  which would now be found 1 s earlier.
 - Fifteen runs per scenario give a usable median and p95, but the tail beyond p95 is not seen.
 - "Recovered" means the birth certificate was received, not full capacity; "flow resumed"
   means the next pallet shipped.
@@ -428,6 +508,6 @@ Per scenario (seconds):
 
 Availability per fault can be estimated as outage (`outage_s`) times fault rate, compared with
 99.5 % (about 216 minutes of downtime in 30 days). With a 25 s outage, one container crash
-per hour would cost about 18 minutes a month. The long run is a check: 99.997 % at doubled
-rates. The group has to defend the rates; the dominant term is the refill time, not detection
+per hour would cost about 18 minutes a month. The long run is a check: on 9 Dec, with the
+supervisor, 99.996 % mean and 99.958 % worst container at doubled rates (section 5.3). The group has to defend the rates; the dominant term is the refill time, not detection
 or recovery.

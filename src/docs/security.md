@@ -10,7 +10,7 @@ plant would add:
 | The SQL Server password is a demo default in `docker-compose.yml` | the database is open to anyone who reads the repository | secrets outside the compose file (Docker secrets or a vault), a database user per system with the rights it needs |
 | MongoDB has no authentication | pan and cake documents can be changed | authentication and a role per station |
 | The dashboard buttons play Maintenance (*Mark repaired*), no login, no role | anyone who can open the page can confirm a repair | login, a Maintenance role, an audit of who confirmed what |
-| The `ctl` container (demo profile) controls every Docker container through the Docker socket | whoever reaches it controls the machine | not deployed in a plant; the demo profile exists only for the demonstrations |
+| The `ctl` container (demo profile) controls every Docker container through the Docker socket | whoever reaches it controls the machine | not deployed in a plant; the demo profile exists for the demonstrations and stands in for the platform supervisor, which in a plant has its own access control |
 | Fault injection (`/api/inject`) is open | anyone can trigger a failure case | removed outside the simulation |
 
 Nothing here changes the architecture: Sparkplug B and MQTT support authentication and TLS, and

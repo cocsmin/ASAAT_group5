@@ -127,62 +127,106 @@ function model(file, decl, templates, system, queries) {
   fs.writeFileSync(file + ".q", queries.map((q) => `//${q[0]}\n${q[1]}\n`).join("\n"));
 }
 
-// 1. Supervision: node, broker (death certificate), MON, Docker, fault environment.
+// 1. Supervision: node, broker (death certificate), MON, Docker, supervisor, fault environment.
+// Three faults: a crash (the process exits), a freeze (the whole container stops, keep-alives included) and,
+// since 11 Dec, a hang (the controller stops working but its MQTT client keeps the connection alive: FC28).
+// Only MON's heartbeat watchdog sees a hang. FIXED = false replays MON before the fix of 9 Dec.
 model("supervision", `// seconds; estimated where the plant value is unknown
-const int HB = 5;          // heartbeat T_hb
+const int HB = 5;          // heartbeat T_hb, also the MQTT keep-alive
 const int DEADAFTER = 8;   // broker: 1.5 x keep-alive 5 s = 7.5 s, rounded up
 const int DETECT = 15;     // THM-REQ-72
 const int RESTORE = 60;    // THM-REQ-73
 const int ESCALATE = 45;   // MON escalates after this
-const int RDMIN = 1;       // Docker restart takes at least this
-const int RDMAX = 30;      // estimated upper bound of a restart
+const int RDMIN = 1;       // a container restart takes at least this
+const int RDMAX = 30;      // estimated upper bound of a restart (Docker or supervisor)
+const int RESTARTAFTER = 5; // MON asks the supervisor to restart a node dead for this long (timing.RestartAfter)
+const int SILENT = 14;     // MON: a node without heartbeat for longer than this is silent (timing.WatchdogLimit: 3 x T_hb - TICK; 15 s let a hung node be found after 16 s)
+const int TICK = 1;        // MON checks its watchdog once a second
+const bool FIXED = true;   // false: MON before 9 Dec, a birth certificate did not end the silence
 clock t;                   // observer: time since the fault
-chan hb, restart;
-broadcast chan crash, freeze, birth, ndeath, escalate;
+bool froze = false;        // observer: the fault was a freeze
+bool hung = false;         // observer: the fault was a hang
+bool ticket = false;       // MON opened a Maintenance ticket for the controller (FC28)
+bool wasSilent = false;    // MON: the node went silent and has not been released since
+bool isHung = false;       // the node is hung (its connection is still open)
+broadcast chan hb, ping;   // heartbeat (seen by the broker and MON) and MQTT keep-alive (broker only)
+chan ask;                  // MON asks the supervisor to restart a silent node
+broadcast chan crash, freeze, hang, birth, ndeath, escalate, restart; // restart is broadcast: Docker and the supervisor may both send it, the node takes the first
 `, [
   { name: "Node", decl: "clock x;", init: "Online",
-    locs: [{ n: "Starting", inv: "x <= 1" }, { n: "Online", inv: "x <= HB" }, { n: "Down" }],
+    locs: [{ n: "Online", inv: "x <= HB", at: [0, 0] }, { n: "Down", at: [-340, -220] }, { n: "Starting", inv: "x <= 1", at: [340, -220] }, { n: "Hung", inv: "x <= HB", at: [340, 180] }],
     trans: [
       { from: "Starting", to: "Online", sync: "birth!" },
       { from: "Online", to: "Online", guard: "x >= HB", sync: "hb!", assign: "x = 0" },
       { from: "Online", to: "Down", sync: "crash?" },
       { from: "Online", to: "Down", sync: "freeze?" },
+      { from: "Online", to: "Hung", sync: "hang?", assign: "isHung = true" },
+      { from: "Hung", to: "Hung", guard: "x >= HB", sync: "ping!", assign: "x = 0" },
+      { from: "Hung", to: "Starting", sync: "restart?", assign: "x = 0, isHung = false" },
       { from: "Down", to: "Starting", sync: "restart?", assign: "x = 0" } ] },
   { name: "Broker", decl: "clock y;", init: "Alive",
     locs: [{ n: "Alive", inv: "y <= DEADAFTER" }, { n: "Notify", committed: true }, { n: "Dead" }],
     trans: [
       { from: "Alive", to: "Alive", sync: "hb?", assign: "y = 0" },
+      { from: "Alive", to: "Alive", sync: "ping?", assign: "y = 0" }, // a hung node's MQTT client still answers
       { from: "Alive", to: "Alive", sync: "birth?", assign: "y = 0" }, // a (re)connection is traffic too
       { from: "Alive", to: "Notify", sync: "crash?" },
+      { from: "Alive", to: "Notify", guard: "isHung", sync: "restart?" }, // the supervisor kills a hung node: its connection closes
       { from: "Notify", to: "Dead", sync: "ndeath!" },
       { from: "Alive", to: "Dead", guard: "y >= DEADAFTER", sync: "ndeath!" },
       { from: "Dead", to: "Alive", sync: "birth?", assign: "y = 0" } ] },
-  { name: "MON", decl: "clock z;", init: "Watching",
-    locs: [{ n: "Watching" }, { n: "Failed", inv: "z <= ESCALATE" }, { n: "Escalated" }],
+  // Watching: the band sections of the node run. Silent, Failed, Escalated and Stuck: they are halted.
+  { name: "MON", decl: "clock z, w;", init: "Watching",
+    locs: [{ n: "Watching", inv: "w <= SILENT + TICK", at: [0, 0] }, { n: "Failed", inv: "z <= ESCALATE", at: [340, 200] }, { n: "Escalated", at: [600, 400] },
+           { n: "Silent", at: [-340, 200] }, { n: "Stuck", at: [80, 420] }],
     trans: [
+      { from: "Watching", to: "Watching", sync: "hb?", assign: "w = 0" },
       { from: "Watching", to: "Failed", sync: "ndeath?", assign: "z = 0" },
-      { from: "Failed", to: "Watching", sync: "birth?" },
+      { from: "Watching", to: "Silent", guard: "w > SILENT", sync: "ask!", assign: "ticket = true, wasSilent = true" },
+      { from: "Silent", to: "Failed", sync: "ndeath?", assign: "z = 0" },
+      { from: "Failed", to: "Watching", guard: "FIXED || !wasSilent", sync: "birth?", assign: "w = 0, wasSilent = false" },
+      { from: "Failed", to: "Stuck", guard: "!FIXED && wasSilent", sync: "birth?" },
       { from: "Failed", to: "Escalated", guard: "z >= ESCALATE", sync: "escalate!" } ] },
+  // Docker's restart policy reacts only when the process exits: a crash. A frozen or hung process stays alive.
   { name: "Docker", decl: "clock d;", init: "Idle",
     locs: [{ n: "Idle" }, { n: "Restarting", inv: "d <= RDMAX" }],
     trans: [
       { from: "Idle", to: "Restarting", sync: "crash?", assign: "d = 0" },
-      { from: "Idle", to: "Restarting", sync: "freeze?", assign: "d = 0" },
       { from: "Restarting", to: "Idle", guard: "d >= RDMIN", sync: "restart!" } ] },
+  // Since 9 Dec: MON asks the platform supervisor (ctl in our setup) to restart a node whose death certificate
+  // is RESTARTAFTER old and which has not been reborn by itself, or a node that went silent (mon.watchdog, restartNode).
+  { name: "Supervisor", decl: "clock s;", init: "Idle",
+    locs: [{ n: "Idle", at: [300, 0] }, { n: "Waiting", inv: "s <= RESTARTAFTER", at: [-150, 173] }, { n: "Restarting", inv: "s <= RDMAX", at: [-150, -173] }],
+    trans: [
+      { from: "Idle", to: "Waiting", sync: "ndeath?", assign: "s = 0" },
+      { from: "Waiting", to: "Idle", sync: "birth?" },
+      { from: "Waiting", to: "Restarting", guard: "s >= RESTARTAFTER", assign: "s = 0" },
+      { from: "Idle", to: "Restarting", sync: "ask?", assign: "s = 0" },
+      { from: "Restarting", to: "Idle", guard: "s >= RDMIN", sync: "restart!" } ] },
   { name: "Env", init: "Idle",
-    locs: [{ n: "Idle" }, { n: "Faulted" }],
+    locs: [{ n: "Idle", at: [300, 0] }, { n: "Faulted", at: [-300, 0] }],
     trans: [
       { from: "Idle", to: "Faulted", sync: "crash!", assign: "t = 0" },
-      { from: "Idle", to: "Faulted", sync: "freeze!", assign: "t = 0" } ] },
-], "system Node, Broker, MON, Docker, Env;", [
+      { from: "Idle", to: "Faulted", sync: "freeze!", assign: "t = 0, froze = true" },
+      { from: "Idle", to: "Faulted", sync: "hang!", assign: "t = 0, hung = true" } ] },
+], "system Node, Broker, MON, Docker, Supervisor, Env;", [
   ["no deadlock", "A[] not deadlock"],
-  ["T-RC1: a silent node is known to MON within DEADAFTER (<= DETECT)", "A[] (Node.Down && MON.Watching) imply t <= DEADAFTER"],
-  ["T-RC1: and within the 15 s of THM-REQ-72", "A[] (Node.Down && MON.Watching) imply t <= DETECT"],
+  ["T-RC1: a crashed or frozen node is known to MON within DEADAFTER (<= DETECT)", "A[] (Node.Down && MON.Watching) imply t <= DEADAFTER"],
+  ["T-RC1: a hung node is known to MON (silent) within the 15 s of THM-REQ-72", "A[] (Node.Hung && MON.Watching) imply t <= DETECT"],
   ["T-RC2: node back within 60 s", "A[] (Env.Faulted && !Node.Online) imply t <= RESTORE"],
   ["MON never has to escalate", "A[] not MON.Escalated"],
   ["a fault is reachable", "E<> Node.Down"],
   ["recovery is reachable", "E<> (Env.Faulted && Node.Online)"],
   ["every failure ends in recovery (leads-to)", "Node.Down --> Node.Online"],
+  ["a freeze is recovered by the supervisor, nobody unpauses it: back within DEADAFTER + RESTARTAFTER + RDMAX + 1", "A[] (froze && !Node.Online) imply t <= DEADAFTER + RESTARTAFTER + RDMAX + 1"],
+  ["a frozen node always comes back (leads-to)", "froze && Node.Down --> Node.Online"],
+  ["recovery after a freeze is reachable", "E<> (froze && Node.Online)"],
+  ["a hang is reachable", "E<> Node.Hung"],
+  ["a hung node always comes back (leads-to)", "Node.Hung --> Node.Online"],
+  ["a hung node gets a Maintenance ticket (leads-to)", "Node.Hung --> ticket"],
+  ["a hung node is back within SILENT + TICK + RDMAX + 1", "A[] (hung && !Node.Online) imply t <= SILENT + TICK + RDMAX + 1"],
+  ["the sections of a silent node are released after its restart (leads-to)", "MON.Silent --> MON.Watching"],
+  ["the sections of a node are never halted for good", "A[] not MON.Stuck"],
 ]);
 
 // 2. Band: a halted section halts everything upstream; release only after the owner is back.

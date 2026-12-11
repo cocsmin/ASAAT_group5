@@ -28,25 +28,29 @@ if (which === "BT") build("BT", {
 
 if (which === "MON") {
   build("MON", {
-    title: "MON Node Watchdog STM", name: "MON SM1 Node Watchdog", region: "Node watchdog", frame: [1000, 700],
+    title: "MON Node Watchdog STM", name: "MON SM1 Node Watchdog", region: "Node watchdog", frame: [1000, 860],
     states: [
       { n: "Initial", initial: true, x: 20, y: 60 },
       { n: "Unknown", x: 80, y: 40, w: 300, h: 70, doa: "wait for a birth certificate" },
       { n: "Online", x: 520, y: 40, w: 340, h: 90, doa: "watch the heartbeat of the node", entry: "release the band sections halted for this node" },
-      { n: "Silent", x: 560, y: 300, w: 330, h: 90, doa: "keep the sections halted", entry: "mark the node faulty (FC28), halt its band sections" },
+      { n: "Silent", x: 560, y: 300, w: 330, h: 110, doa: "keep the sections halted", entry: "mark the node faulty (FC28), Maintenance ticket for the controller, halt its band sections, ask the supervisor to restart the container" },
       { n: "Dead", x: 80, y: 300, w: 330, h: 90, doa: "wait for the container to restart", entry: "halt the band sections of the node" },
-      { n: "Escalated", x: 80, y: 520, w: 330, h: 90, doa: "wait for the container to restart", entry: "error event FC27, Maintenance ticket for the container" },
+      { n: "Restart Requested", x: 80, y: 480, w: 330, h: 90, doa: "wait for the restarted container", entry: "warning FC27, ask the supervisor to restart the container" },
+      { n: "Escalated", x: 80, y: 680, w: 330, h: 90, doa: "wait for the container to restart", entry: "error event FC27, Maintenance ticket for the container" },
     ],
     trans: [
       { from: "Initial", to: "Unknown" },
       { from: "Unknown", to: "Online", trig: "birth certificate" },
       { from: "Online", to: "Silent", trig: "no heartbeat for 3 x T_hb", sa: "(0.8,1.0)", ta: "(0.8,0.0)" },
       { from: "Silent", to: "Online", trig: "heartbeat", sa: "(0.2,0.0)", ta: "(0.2,1.0)" },
+      { from: "Silent", to: "Online", trig: "birth certificate", effect: "restarted by the supervisor; the controller ticket stays open", lx: 40, sa: "(0.5,0.0)", ta: "(0.55,1.0)" },
       { from: "Online", to: "Dead", trig: "death certificate", sa: "(0.1,1.0)", ta: "(0.9,0.0)" },
       { from: "Silent", to: "Dead", trig: "death certificate", sa: "(0.0,0.7)", ta: "(1.0,0.7)" },
       { from: "Dead", to: "Online", trig: "birth certificate", sa: "(1.0,0.1)", ta: "(0.3,1.0)" },
-      { from: "Dead", to: "Escalated", trig: "no restart after 45 s", sa: "(0.5,1.0)", ta: "(0.5,0.0)" },
-      { from: "Escalated", to: "Online", trig: "birth certificate", effect: "close the container ticket", sa: "(1.0,0.5)", ta: "(0.5,1.0)", pts: [[410, 565], [690, 565], [690, 130]] },
+      { from: "Dead", to: "Restart Requested", trig: "no birth certificate after 5 s", sa: "(0.5,1.0)", ta: "(0.5,0.0)" },
+      { from: "Restart Requested", to: "Online", trig: "birth certificate", sa: "(1.0,0.5)", ta: "(0.0,0.8)", pts: [[410, 525], [470, 525], [470, 112]] },
+      { from: "Restart Requested", to: "Escalated", trig: "no restart 45 s after the death certificate", sa: "(0.5,1.0)", ta: "(0.5,0.0)" },
+      { from: "Escalated", to: "Online", trig: "birth certificate", effect: "close the container ticket", sa: "(1.0,0.5)", ta: "(1.0,0.5)", pts: [[410, 725], [940, 725], [940, 85]] },
     ],
   });
   build("MON", {
