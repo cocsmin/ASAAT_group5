@@ -268,10 +268,13 @@ them (our measured restart is at most 1.2 s, so the estimates are on the safe si
 ### 5.1 Supervision (`supervision.xml`): is a failed station noticed and restored in time?
 
 **The story.** A station (the *Node*) sends regular traffic every 5 s. The *Broker* watches it. At
-some moment the environment makes the node **crash** or **freeze**. The broker publishes a
-death certificate, MON hears it and starts a timer, the container is brought back (Docker does it
-for a crash, the supervisor for a freeze), the node sends a birth message, and MON is
-satisfied again. If the node were not back in 45 s, MON would escalate to Maintenance.
+some moment the environment makes the node **crash**, **freeze** or **hang**. For a crash or a freeze
+the broker publishes a death certificate, MON hears it and starts a timer, the container is brought
+back (Docker does it for a crash, the supervisor for a freeze), the node sends a birth message, and
+MON is satisfied again. If the node were not back in 45 s, MON would escalate to Maintenance. A hung
+node (FC28) is different: its MQTT client still answers the broker, so no death certificate comes.
+Only MON's own heartbeat watchdog notices it; MON opens a Maintenance ticket, halts its sections and
+asks the supervisor to restart it.
 
 **Two things to know.** (1) As in the code, Docker's restart does not wait for MON or for the
 death certificate: Docker acts when the process exits, so in the model `Docker` starts at a
@@ -279,20 +282,24 @@ death certificate: Docker acts when the process exits, so in the model `Docker` 
 the `Supervisor` template: 5 s (`RESTARTAFTER`, `timing.RestartAfter`) after the death certificate,
 if no birth came, it restarts the node. This refinement (9 Dec) replaced an earlier version in which
 Docker also restarted a frozen node; that was an assumption about the platform, and without it four of
-the eight queries fail (a frozen node never comes back). (2) MON has a second way to
-notice a silent station: its own watchdog (3 missed heartbeats = 15 s, FC28). It is slower than
-the broker's 7.5 s, so the model leaves it out.
+the eight queries fail (a frozen node never comes back). (2) Since 11 Dec the model also has MON's
+second way to notice a silent station, its own heartbeat watchdog (FC28). Before, it was left out
+because it is slower than the broker's 7.5 s; but for a hung node it is the only way, and the 9 Dec
+availability run found a defect on exactly that path. Adding it found a second one (see below).
 
 **Parameters:**
 
 | Name | Value | Meaning |
 |---|---|---|
-| `HB` | 5 | Period of the node's regular traffic: the heartbeat and the MQTT keep-alive ping are both 5 s in the code, so the model has one `hb`. |
+| `HB` | 5 | Period of the node's regular traffic: the heartbeat (`hb`) and the MQTT keep-alive ping (`ping`) are both 5 s in the code. A healthy node sends `hb`, which the broker also counts; a hung node only `ping`. |
 | `DEADAFTER` | 8 | The broker declares a node dead after 1.5 × the 5 s keep-alive = 7.5 s (rounded up). |
 | `DETECT` | 15 | Detection limit from the requirements (THM-REQ-72). |
 | `RESTORE` | 60 | Recovery limit (THM-REQ-73). |
 | `ESCALATE` | 45 | MON escalates after this. |
 | `RDMIN`, `RDMAX` | 1, 30 | Docker restart time, *estimated*. |
+| `RESTARTAFTER` | 5 | MON asks the supervisor to restart a node dead for this long (`timing.RestartAfter`). |
+| `SILENT`, `TICK` | 14, 1 | MON marks a node silent after more than 14 s without heartbeat; it checks once a second (`timing.WatchdogLimit`, `timing.WatchdogTick`). |
+| `FIXED` | true | `false` replays MON before the fix of 9 Dec. |
 | `t` | clock | An observer: time since the fault. It is not part of any station. |
 
 #### Node (a station)
@@ -304,6 +311,8 @@ the broker's 7.5 s, so the model leaves it out.
 - Two arrows go from `Online` to `Down`: `crash?` (the process dies) and `freeze?` (the container
   is paused). They are two different faults that look the same from the inside: the node is
   silent afterwards. They differ for the broker (see below).
+- `hang?` leads to `Hung`: the controller is stuck, but its MQTT client keeps sending `ping!` every
+  5 s, so the broker stays happy. Only `restart?` (from the supervisor) gets it out.
 - `Down` has no way out except `restart?` (the container is brought back), which leads to
   `Starting`. There the invariant `x <= 1` forces the node to announce itself with `birth!`
   within 1 s. (The 1 s boot time is an assumption; the measured recovery of a crashed station is
@@ -317,7 +326,7 @@ or monitors; it only sends and receives.
 
 ![Broker template](img/supervision-broker.png)
 
-- In `Alive` every `hb?` resets the clock `y` (the loop). So does a `birth?` (the second loop):
+- In `Alive` every `hb?` and `ping?` resets the clock `y` (the loops). So does a `birth?`:
   connecting again is traffic too. `y` is the MQTT keep-alive timer of the broker. The invariant `y <= DEADAFTER` means that the broker may not stay silent for more than 8 s
   (1.5 × the 5 s keep-alive = 7.5 s, rounded up).
 - **A freeze** is silent: nothing arrives, so after 8 s the edge `y >= DEADAFTER` is taken and the
@@ -325,6 +334,8 @@ or monitors; it only sends and receives.
 - **A crash** is fast: the connection closes and the Last Will fires at once. `crash?` leads to
   `Notify`, a committed state (the `C`), where time cannot pass, and then straight to `ndeath!`
   (measured: about 0.3 s).
+- **A hung node** keeps pinging, so the broker sees nothing wrong until the supervisor kills it:
+  `restart?` with the guard `isHung` closes the connection and the death certificate follows at once.
 - `Dead` waits for `birth?`, then returns to `Alive`.
 
 *Why it is its own diagram:* the broker is a different process from the station. It keeps
@@ -335,16 +346,22 @@ the silence of the node, something the node cannot measure about itself.
 
 ![MON template](img/supervision-mon.png)
 
-- `Watching` is the normal state. `ndeath?` moves to `Failed` and resets `z`.
+- `Watching` is the normal state. Every `hb?` resets the watchdog clock `w`; `ndeath?` moves to
+  `Failed` and resets `z`.
+- **Watchdog (FC28).** When `w > SILENT` MON moves to `Silent` and sends `ask!` to the supervisor; on
+  the way it sets `ticket` (Maintenance ticket for the controller) and `wasSilent`. The invariant
+  `w <= SILENT + TICK` on `Watching` is the 1 s tick of the code: MON notices at the next check.
+  The restart closes the connection, so `ndeath?` follows, and the birth certificate brings MON back
+  to `Watching`, which releases the sections.
+- **`Stuck`** is only reachable with `FIXED = false`: before 9 Dec a birth certificate did not end the
+  silence, so the sections of a restarted hung node stayed halted for good.
 - `Failed` has the invariant `z <= ESCALATE`. If the node is not back by then, the only way out
   is `escalate!` to `Escalated`: a ticket for Maintenance (in the code: "container has not
   restarted in 45 s", FC27). If `birth?` arrives first, MON goes back to `Watching`. In the real
   MON, `ndeath?` also makes it halt the band sections of that station; that part is the band model.
 - `Escalated` has no way out in the model: the repair by Maintenance is not modelled.
-- The query `A[] not MON.Escalated` says the right-hand branch is never needed for the failures in
-  the model (a crash, and a freeze the broker sees), assuming the supervisor restarts within `RDMAX`.
-  A controller that hangs but keeps its connection (FC28) is not in the model: MON finds it by its
-  missing heartbeats and always opens a Maintenance ticket for it.
+- The query `A[] not MON.Escalated` says the FC27 escalation is never needed, assuming the supervisor
+  restarts within `RDMAX`. A hung controller always gets its FC28 ticket (`Node.Hung --> ticket`).
 
 *Why it is its own diagram:* MON is its own container with its own timer. Requirements
 THM-REQ-72 and -73 are about what MON sees, so we need MON as a separate observer of the other two.
@@ -352,8 +369,6 @@ THM-REQ-72 and -73 are about what MON sees, so we need MON as a separate observe
 #### Docker (restart)
 
 ![Docker template](img/supervision-docker.png)
-
-*The picture shows the version before 9 Dec, which also had a `freeze?` edge; it is removed.*
 
 - `Idle` → `Restarting` when the process exits: `crash?`. A freeze does not reach Docker. Docker does
   not wait for MON or for the death certificate, as in the code.
@@ -369,11 +384,12 @@ THM-REQ-72 and -73 are about what MON sees, so we need MON as a separate observe
 - `Idle` → `Waiting` on `ndeath?`, clock `s = 0`. `Waiting` has the invariant `s <= RESTARTAFTER`:
   if `birth?` comes first (Docker brought a crashed node back), back to `Idle`; otherwise, at 5 s, to
   `Restarting`, which takes 1 to `RDMAX` s and ends with `restart!`.
+- `Idle` → `Restarting` at once on `ask?`: MON asks for a hung node.
 - In the code this is `mon.watchdog` plus `restartNode` (MON) and the `recover` action of `ctl`,
   which stands in for the container platform (in a plant, for example, a Kubernetes liveness probe).
   The model assumes it always answers within `RDMAX` = 30 s.
 - `restart` is a broadcast channel, so Docker and the Supervisor can both send it without blocking;
-  the node takes it only in `Down`.
+  the node takes it only in `Down` or `Hung`.
 
 *Why it is its own diagram:* Docker is infrastructure, not our code, and the restart time is an
 **estimate**. In its own diagram that estimate lives in one place (`RDMIN`, `RDMAX`).
@@ -382,19 +398,32 @@ THM-REQ-72 and -73 are about what MON sees, so we need MON as a separate observe
 
 ![Env template](img/supervision-env.png)
 
-- From `Idle` it can go to `Faulted` with `crash!` or with `freeze!`, and resets the observer
-  clock `t`. It can only do it once. UPPAAL tries both choices.
+- From `Idle` it can go to `Faulted` with `crash!`, `freeze!` or `hang!`, and resets the observer
+  clock `t`. It can only do it once. UPPAAL tries all three.
 
 *Why it is its own diagram:* the fault is not a part of the factory. Taking it out of the node
 keeps the node clean, and the same system could be tested with a different fault by changing
 only this diagram.
 
-**What the queries prove** (11): a silent node is known to MON within 8 s (so inside the 15 s limit);
-the node is back within 60 s, and after a freeze within 8 + 5 + 30 + 1 = 44 s; MON never escalates
-(its 45 s count starts at the death certificate; a crashed node is back within 31 s, a frozen one within
-5 + 30 + 1 = 36 s of it), so a crash or a frozen container needs no Maintenance ticket while the supervisor
-answers (a controller that hangs with its connection open, FC28, is not modelled and always gets one); every failure ends in recovery, also a freeze; no deadlock; failures, recoveries
-and the recovery after a freeze are reachable.
+**What the queries prove** (17): a crashed or frozen node is known to MON within 8 s, a hung one
+within 15 s (both inside the 15 s limit); the node is back within 60 s, after a freeze within
+8 + 5 + 30 + 1 = 44 s and after a hang within 14 + 1 + 30 + 1 = 46 s; MON never escalates (its 45 s count
+starts at the death certificate; a crashed node is back within 31 s, a frozen one within 5 + 30 + 1 = 36 s
+of it), so a crash or a frozen container needs no FC27 ticket while the supervisor answers; a hung
+controller always gets an FC28 ticket; every failure ends in recovery and the sections of a silent
+node are released again; no deadlock; failures, hangs and recoveries are reachable.
+
+**Two findings on the hung path** (added 11 Dec, after the availability run):
+
+1. *Negative control with a real defect.* With `FIXED = false` (MON before 9 Dec)
+   `MON.Silent --> MON.Watching` and `A[] not MON.Stuck` are NOT satisfied. The trace is the one of the
+   9 Dec availability run: the supervisor restarts the hung node, it is back, but its sections stay
+   halted. Testing found this first; the model would have found it too, had the path been modelled.
+2. *A new defect.* With the old watchdog limit (silent after more than 3 x 5 s = 15 s, checked once a
+   second) `A[] (Node.Hung && MON.Watching) imply t <= DETECT` is NOT satisfied: a node that hangs
+   just after a heartbeat is found after 16 s, 1 s past THM-REQ-72. The code now uses
+   `timing.WatchdogLimit` = 3 x T_hb minus one tick = 14 s, and `timing_test.go` checks
+   limit + tick <= 15 s.
 
 ---
 
@@ -798,11 +827,11 @@ proven 60 s (44 s for a freeze).
   code. They are not generated from it, and the UPPAAL check is **not part of the CI**.
 - Each model has **one fault** (one node, one halt, one batch). Several failures at once are
   not covered.
-- Some details of the code are simplified or left out: MON's own watchdog is not modelled, the band halt
-  takes up to 1 s per section where the code is instant, and the release waits for all upstream
-  sections to be stopped, which the code does not need (section 5.2). The watchdog and the band
-  halt make the model slower than the code, so they are on the safe side; the other two are
-  assumptions that are not in the code.
+- Some details of the code are simplified or left out: the band halt takes up to 1 s per section
+  where the code is instant, and the release waits for all upstream sections to be stopped, which the
+  code does not need (section 5.2). The band halt makes the model slower than the code, so it is on
+  the safe side; the release rule is an assumption that is not in the code. MON's watchdog was left
+  out until 11 Dec, and that is where the 9 Dec defect was: a path that is not modelled is not checked.
 - Estimated values (restart time, message delay, how long depositing may stay stopped) are
   assumptions. The proofs hold for those values only. They are safe, not tight.
 - A model is an abstraction. For example, the batter model does not include the delivery

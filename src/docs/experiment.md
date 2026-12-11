@@ -493,6 +493,11 @@ Per scenario: see [freeze-fix-summary.txt](freeze-fix-summary.txt).
   small sample for the container-level figure.
 - A frozen container is restarted by the platform supervisor (`ctl` in this setup). The results
   assume it always answers; without it a frozen container waits for Maintenance (ticket after 45 s).
+- After the runs (11 Dec) the UPPAAL model showed that MON's heartbeat watchdog could find a hung
+  controller (FC28) after 16 s instead of 15 s; it now marks a node silent after 14 s. The runs were
+  not repeated: the fault-injection scenarios freeze with `docker pause`, which the broker's death
+  certificate catches after 7.5 s, before the watchdog; the availability run had one FC28 event,
+  which would now be found 1 s earlier.
 - Fifteen runs per scenario give a usable median and p95, but the tail beyond p95 is not seen.
 - "Recovered" means the birth certificate was received, not full capacity; "flow resumed"
   means the next pallet shipped.

@@ -326,7 +326,7 @@ func (m *Monitor) onHeartbeat(n *NodeState, p sparkplug.Payload) {
 
 // watchdog detects nodes that stopped sending heartbeats (UC2, FC28).
 func (m *Monitor) watchdog() {
-	t := time.NewTicker(time.Second)
+	t := time.NewTicker(timing.WatchdogTick)
 	defer t.Stop()
 	for {
 		select {
@@ -334,7 +334,7 @@ func (m *Monitor) watchdog() {
 			return
 		case <-t.C:
 		}
-		limit := timing.WatchdogMisses * m.hb
+		limit := timing.WatchdogLimit(m.hb)
 		var gone []*NodeState
 		var frozen []string // dead and not back by itself: restart it
 		m.mu.Lock()

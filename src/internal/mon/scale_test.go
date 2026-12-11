@@ -83,7 +83,7 @@ func TestWatchdogScanStaysBelowTheTickForABigPlant(t *testing.T) {
 		id := fmt.Sprintf("NODE-%04d", i)
 		m.nodes[id] = &NodeState{ID: id, Status: "online", LastSeen: now, Devices: map[string]DevState{}, Gauges: map[string]int64{}}
 	}
-	limit := timing.WatchdogMisses * timing.Heartbeat
+	limit := timing.WatchdogLimit(timing.Heartbeat)
 	start := time.Now()
 	silent := 0
 	m.mu.Lock()

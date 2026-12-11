@@ -15,6 +15,7 @@ func TestRelations(t *testing.T) {
 		}
 	}
 	check(WatchdogMisses*Heartbeat <= DetectLimit, "silent detection (misses x heartbeat) must be within THM-REQ-72")
+	check(WatchdogLimit(Heartbeat)+WatchdogTick <= DetectLimit, "a silent node must be found within THM-REQ-72 even when it goes silent just after a watchdog tick")
 	check(KeepAlive*3/2 <= DetectLimit, "the broker's dead-node detection must be within THM-REQ-72")
 	check(EventRetry <= Heartbeat, "events must be retried at least as often as the heartbeat")
 	check(StateSnapshot <= Heartbeat, "saved state must be at least as fresh as the heartbeat")
