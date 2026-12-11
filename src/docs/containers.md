@@ -12,7 +12,7 @@ Docker Desktop.
 | `bt`, `mon` | Band Transport and the monitor, one Go binary each | the band sections are devices of BT, not stations; MON watches every container |
 | `mosquitto` | the MQTT broker | the bus is infrastructure with its own lifecycle |
 | `mssql`, `mongo` | the two databases (optional in the exercise, included) | stateful, with volumes, independent of the services |
-| `ctl` (profile `demo`) | switches the other containers on and off for the demonstration | opt-in, because it holds the Docker socket |
+| `ctl` (profile `demo`) | two jobs: switches the other containers on and off for the demonstration, and stands in for the platform supervisor that restarts a frozen container when MON asks (`SUPERVISOR_URL`) | opt-in, because it holds the Docker socket; in a plant the restart is the container platform's job (for example a Kubernetes liveness probe), not a factory system |
 
 **Granularity: one container per station** (decided by the group, 3 Nov). Containers
 per machine would multiply processes without isolation that matters here; inside a
@@ -68,5 +68,5 @@ the default branch). The pipeline passes `actionlint`; the Dockerfile passes
 - **Scalability:** a stateless system could run several replicas behind the broker's
   shared subscriptions; not needed or tested here.
 - **Costs:** nine containers to build and watch (generated from one template); the
-  broker and databases are shared dependencies; `ctl` needs the Docker socket and is
-  for demonstrations only.
+  broker and databases are shared dependencies; `ctl` needs the Docker socket; it is
+  for demonstrations and stands in for the platform's restart of a frozen container.

@@ -197,7 +197,7 @@ func main() {
 			if c.Name != name {
 				continue
 			}
-			// recover is the supervisor's action, asked by MON for a node that froze (it died and
+			// recover is the platform supervisor's action (ctl stands in for the container platform), asked by MON for a node that froze (it died and
 			// did not restart by itself, or it stopped sending heartbeats): restart a running or
 			// paused (frozen) container, start a stopped one. Docker restarts a paused container
 			// directly, so a frozen process does not run again before it is replaced.

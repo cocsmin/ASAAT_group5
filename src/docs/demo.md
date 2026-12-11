@@ -21,7 +21,9 @@ Two cards on the right side of the dashboard do this without a terminal:
   every stopped or frozen part back.
 
 The control service is the `ctl` container, started with
-`docker compose --profile demo up -d --build`.
+`docker compose --profile demo up -d --build`. It also stands in for the platform
+supervisor that restarts a frozen container when MON asks, so start the demo profile
+for the freeze scenarios.
 
 ## From a terminal
 

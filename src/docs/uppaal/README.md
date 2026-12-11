@@ -57,7 +57,7 @@ Four things matter for the diagrams:
    certificate, has Band Transport halt the conveyor sections of that station. Docker's restart
    policy (`restart: unless-stopped`) brings a **crashed** container back by itself. A **frozen**
    container is not restarted by Docker (the process does not exit). Since 9 Dec MON asks the
-   supervisor (`ctl`) to restart a node that is still dead 5 s after its death certificate. If a dead
+   platform supervisor (`ctl` in our setup) to restart a node that is still dead 5 s after its death certificate. If a dead
    container has not been reborn after 45 s, MON opens a ticket for Maintenance.
 3. **Time limits are requirements.** For example: a stopped station must be noticed within 15 s
    and be back within 60 s. These come from the project requirements (THM-REQ-72 and -73).
@@ -341,7 +341,10 @@ the silence of the node, something the node cannot measure about itself.
   restarted in 45 s", FC27). If `birth?` arrives first, MON goes back to `Watching`. In the real
   MON, `ndeath?` also makes it halt the band sections of that station; that part is the band model.
 - `Escalated` has no way out in the model: the repair by Maintenance is not modelled.
-- The query `A[] not MON.Escalated` says the right-hand branch is never needed.
+- The query `A[] not MON.Escalated` says the right-hand branch is never needed for the failures in
+  the model (a crash, and a freeze the broker sees), assuming the supervisor restarts within `RDMAX`.
+  A controller that hangs but keeps its connection (FC28) is not in the model: MON finds it by its
+  missing heartbeats and always opens a Maintenance ticket for it.
 
 *Why it is its own diagram:* MON is its own container with its own timer. Requirements
 THM-REQ-72 and -73 are about what MON sees, so we need MON as a separate observer of the other two.
@@ -364,7 +367,9 @@ THM-REQ-72 and -73 are about what MON sees, so we need MON as a separate observe
 - `Idle` → `Waiting` on `ndeath?`, clock `s = 0`. `Waiting` has the invariant `s <= RESTARTAFTER`:
   if `birth?` comes first (Docker brought a crashed node back), back to `Idle`; otherwise, at 5 s, to
   `Restarting`, which takes 1 to `RDMAX` s and ends with `restart!`.
-- In the code this is `mon.watchdog` plus `restartNode` (MON) and the `recover` action of `ctl`.
+- In the code this is `mon.watchdog` plus `restartNode` (MON) and the `recover` action of `ctl`,
+  which stands in for the container platform (in a plant, for example, a Kubernetes liveness probe).
+  The model assumes it always answers within `RDMAX` = 30 s.
 - `restart` is a broadcast channel, so Docker and the Supervisor can both send it without blocking;
   the node takes it only in `Down`.
 
@@ -385,7 +390,8 @@ only this diagram.
 **What the queries prove** (11): a silent node is known to MON within 8 s (so inside the 15 s limit);
 the node is back within 60 s, and after a freeze within 8 + 5 + 30 + 1 = 44 s; MON never escalates
 (its 45 s count starts at the death certificate; a crashed node is back within 31 s, a frozen one within
-5 + 30 + 1 = 36 s of it); every failure ends in recovery, also a freeze; no deadlock; failures, recoveries
+5 + 30 + 1 = 36 s of it), so a crash or a frozen container needs no Maintenance ticket while the supervisor
+answers (a controller that hangs with its connection open, FC28, is not modelled and always gets one); every failure ends in recovery, also a freeze; no deadlock; failures, recoveries
 and the recovery after a freeze are reachable.
 
 ---

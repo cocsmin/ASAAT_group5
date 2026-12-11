@@ -13,10 +13,12 @@ diagram would show the same nodes).
 | `mssql` | SQL Server 2022 | `mssql-data` | PLM, MON |
 | `mongo` | MongoDB | `mongo-data` | stations |
 | `ui` | `cmd/ui` | none | broker, MON API, SQL, MongoDB (pan counts) |
-| `ctl` | `cmd/ctl` (profile `demo`) | none | Docker socket |
+| `ctl` | `cmd/ctl` (profile `demo`) | none | Docker socket; MON (stands in for the platform supervisor that restarts a frozen container) |
 
 Start: `docker compose up -d --build` (`docker compose --profile demo up -d --build` adds `ctl`). A container that
-exits is restarted by Docker (`restart: unless-stopped`); after the restart it is reborn on the broker and takes up
+exits is restarted by Docker (`restart: unless-stopped`); a frozen container does not exit, so MON asks the
+platform supervisor to restart it, which in this setup is `ctl` (in a plant the container platform, for example a
+Kubernetes liveness probe); after the restart it is reborn on the broker and takes up
 its pans and cakes from the stored documents ([stations.md](stations.md), [containers.md](containers.md)). CI
 builds and pushes the images to ghcr.io from `master`; there is no deploy job because there is no target machine
 (decision 24 Nov: the compose file is the deployment).

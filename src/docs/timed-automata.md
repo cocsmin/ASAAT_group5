@@ -74,7 +74,9 @@ so does not change the proven bound.
 | `Failed` | `Escalated` | `z >= ESCALATE` | `escalate!` | |
 
 `Escalated` has no way out in the model (the repair by Maintenance is not modelled; the query
-`A[] not MON.Escalated` says it is never reached).
+`A[] not MON.Escalated` says it is never reached for a crash or for a freeze the broker sees, as long
+as the platform supervisor answers within 30 s. A controller that hangs with its connection open, FC28,
+is not in this model and always gets a Maintenance ticket).
 
 ### Band section (one TA per section S1 to S5)
 
@@ -272,8 +274,12 @@ What the queries prove, with the estimated parameters:
 
 - **Supervision.** A silent node is known to MON within 8 s (`DEADAFTER`), inside the 15 s
   limit. A node is back within 60 s (a restart takes at most 30 s, estimated), a frozen one within
-  8 + 5 + 30 + 1 = 44 s through the supervisor. MON never escalates (45 s). Every failure ends in
-  recovery, also a freeze (leads-to). No deadlock.
+  8 + 5 + 30 + 1 = 44 s through the supervisor. MON never escalates (45 s), so a frozen container needs no
+  Maintenance ticket, assuming the platform supervisor answers within 30 s. Every failure ends in
+  recovery, also a freeze (leads-to). No deadlock. Not modelled: a controller that hangs but keeps
+  its connection (FC28, found by MON's heartbeat watchdog after 15 s). The broker sends no death
+  certificate for it; MON opens a Maintenance ticket, halts its sections and has it restarted. The
+  9 Dec availability run found a defect on exactly this path (`experiment.md`, section 5.3).
 - **Band.** A halt reaches every upstream section within N x 1 s = 5 s, each section hands it on
   within 1 s. A section is released only after its owner is back. After the release no section
   stays stopped.

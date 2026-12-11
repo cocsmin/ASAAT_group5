@@ -40,8 +40,10 @@ then open the dashboard at <http://localhost:8080>. Stop everything with
 The `demo` profile adds the small `ctl` container that lets the dashboard switch
 the parts on and off (see below). Without it (`docker compose up -d --build`) the
 factory and the rest of the dashboard work the same, only the Components card is
-off. `ctl` holds the Docker socket, which gives it control over your containers,
-so it is opt-in.
+off, and a frozen container is not restarted: `ctl` also stands in for the platform
+supervisor that MON asks to restart a frozen container, so without it a frozen
+container waits for Maintenance (ticket after 45 s). `ctl` holds the Docker socket,
+which gives it control over your containers, so it is opt-in.
 
 Options (environment variables): `SIM_SPEED=3` runs the factory three times faster
 (Docker: `SIM_SPEED=3 docker compose ...`; PowerShell: `$env:SIM_SPEED="3"`),

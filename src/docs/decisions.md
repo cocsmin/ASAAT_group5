@@ -150,6 +150,10 @@ PLM or MON state machine yet.
 - **Component control.** The dashboard switches parts on and off through a
   control service: the `ctl` container in Docker (opt-in profile `demo`, it holds
   the Docker socket) or the dev launcher. The monitor cannot switch itself off.
+  Since 9 Dec `ctl` also stands in for the platform supervisor: MON asks it to
+  restart a frozen container (`SUPERVISOR_URL`). This is a job of the container
+  platform, not of the factory (in a plant, for example, a Kubernetes liveness probe),
+  so the factory design and its diagrams do not show it; the deployment view does.
 - **Lost orders.** An order that batter preparation received but had not yet started
   is lost when it crashes. PLM sends an order again after 40 s without an ingredient
   request, and BAT ignores an order id it already has. A batch lost in the middle
@@ -214,7 +218,7 @@ Claude, the group still has to confirm them)
   arrives while a section is still passing the halt on) that the code cannot have.
 - Supervision: Docker starts at the fault, not at the death certificate, as in the code for a
   crash. After a freeze the restart is asked by MON once the death certificate is 5 s old
-  (since 9 Dec: the supervisor `ctl` restarts the frozen container, about 14 s after the freeze in
+  (since 9 Dec: the platform supervisor, `ctl` in our setup, restarts the frozen container, about 14 s after the freeze in
   total), so the 1 to 30 s delay of the model still covers it.
 - Estimated values, marked as such in the models: restart delay 1 to 30 s, message delay 1 s,
   state copy up to 6 s old, depositing stopped up to 60 s. `DEPSTART = 24` comes from the code

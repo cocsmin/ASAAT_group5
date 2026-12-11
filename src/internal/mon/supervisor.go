@@ -23,7 +23,9 @@ import (
 // saved state like after a crash. The maintenance ticket of a silent node stays
 // open: the restart brings the line back, Maintenance still checks the controller.
 //
-// The supervisor is the component control service (ctl), reached at SUPERVISOR_URL.
+// Restarting a container is a job of the container platform, not of the factory (in a
+// plant, for example, a Kubernetes liveness probe). In this setup the component control
+// service (ctl) stands in for that platform supervisor, reached at SUPERVISOR_URL.
 // Without it (the stack started without the demo profile) MON only logs that it
 // could not restart the node, and the old escalation after 45 s applies.
 
