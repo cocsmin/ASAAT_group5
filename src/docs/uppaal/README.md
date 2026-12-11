@@ -364,6 +364,8 @@ THM-REQ-72 and -73 are about what MON sees, so we need MON as a separate observe
 
 #### Supervisor (restart of a frozen node, since 9 Dec)
 
+![Supervisor template](img/supervision-supervisor.png)
+
 - `Idle` → `Waiting` on `ndeath?`, clock `s = 0`. `Waiting` has the invariant `s <= RESTARTAFTER`:
   if `birth?` comes first (Docker brought a crashed node back), back to `Idle`; otherwise, at 5 s, to
   `Restarting`, which takes 1 to `RDMAX` s and ends with `restart!`.

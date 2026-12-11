@@ -325,98 +325,114 @@
       </eAnnotations>
       <appliedProfile xmi:type="uml:Profile" href="pathmap://UML_PROFILES/Standard.profile.uml#_0"/>
     </profileApplication>
-    <packagedElement xmi:type="uml:Signal" xmi:id="_aT1Qlo52ZvJ4SJ_IlYoh9Q" name="birth certificate"/>
-    <packagedElement xmi:type="uml:SignalEvent" xmi:id="_lBgDL1s8xdf-VEgwqBx9F-" name="birth certificate" signal="_aT1Qlo52ZvJ4SJ_IlYoh9Q"/>
-    <packagedElement xmi:type="uml:Signal" xmi:id="_ESg27UraEjQcweCyEsZp14" name="no heartbeat for 3 x T_hb"/>
-    <packagedElement xmi:type="uml:SignalEvent" xmi:id="_X5xUvyp8l34HPvwn4USp-v" name="no heartbeat for 3 x T_hb" signal="_ESg27UraEjQcweCyEsZp14"/>
-    <packagedElement xmi:type="uml:Signal" xmi:id="_Yde6iDQKhQHKCSwd6pUUgQ" name="heartbeat"/>
-    <packagedElement xmi:type="uml:SignalEvent" xmi:id="_e7wZOuZafqsO3OEHFb6AqK" name="heartbeat" signal="_Yde6iDQKhQHKCSwd6pUUgQ"/>
-    <packagedElement xmi:type="uml:Signal" xmi:id="_GHNQ_bFxQYIbbjDR7r8adl" name="death certificate"/>
-    <packagedElement xmi:type="uml:SignalEvent" xmi:id="_GgIR3rVpFSBbQz2adVrb-v" name="death certificate" signal="_GHNQ_bFxQYIbbjDR7r8adl"/>
-    <packagedElement xmi:type="uml:Signal" xmi:id="_tElCfqWvuk8AiCvGprEdBV" name="no restart after 45 s"/>
-    <packagedElement xmi:type="uml:SignalEvent" xmi:id="_kMi_xm81R3-s3jdQNYNX-d" name="no restart after 45 s" signal="_tElCfqWvuk8AiCvGprEdBV"/>
-    <packagedElement xmi:type="uml:StateMachine" xmi:id="_6RAjrPHCrolD7eKmv0uvPc" name="MON SM1 Node Watchdog">
-      <region xmi:type="uml:Region" xmi:id="_b2gmq7exSro7OmX-MKdJi4" name="Node watchdog">
-        <transition xmi:type="uml:Transition" xmi:id="_1QQrcP1CldJWHpCLGauDjI" source="_-QTmxRNNkEDqDbIM4V18gX" target="_1pjLaxxsspUtqxlPBNWLL1">
+    <packagedElement xmi:type="uml:Signal" xmi:id="_9bAoEaQVPBLR7sH_QgGdMg" name="birth certificate"/>
+    <packagedElement xmi:type="uml:SignalEvent" xmi:id="_wye29mgo8UtsYL1HvP6tXw" name="birth certificate" signal="_9bAoEaQVPBLR7sH_QgGdMg"/>
+    <packagedElement xmi:type="uml:Signal" xmi:id="_wzssYWCv8g-HKmlU0MRRcL" name="no heartbeat for 3 x T_hb"/>
+    <packagedElement xmi:type="uml:SignalEvent" xmi:id="_QcvoFc9LwMDwPzJZ4N1ETj" name="no heartbeat for 3 x T_hb" signal="_wzssYWCv8g-HKmlU0MRRcL"/>
+    <packagedElement xmi:type="uml:Signal" xmi:id="_VmnV7yB7knpPEOC8xjSZG6" name="heartbeat"/>
+    <packagedElement xmi:type="uml:SignalEvent" xmi:id="_P9N3GqvvrxAAIa9Bs30VGo" name="heartbeat" signal="_VmnV7yB7knpPEOC8xjSZG6"/>
+    <packagedElement xmi:type="uml:Signal" xmi:id="_8TzpA0lDAdsLYowK2H_-Kj" name="death certificate"/>
+    <packagedElement xmi:type="uml:SignalEvent" xmi:id="_cr6zer-iMXaIyY_dmL68B_" name="death certificate" signal="_8TzpA0lDAdsLYowK2H_-Kj"/>
+    <packagedElement xmi:type="uml:Signal" xmi:id="_fVyHLzc7gU8HVtCwAK0w6x" name="no birth certificate after 5 s"/>
+    <packagedElement xmi:type="uml:SignalEvent" xmi:id="_KcUdbNqEHNDMgq-yYzCnVo" name="no birth certificate after 5 s" signal="_fVyHLzc7gU8HVtCwAK0w6x"/>
+    <packagedElement xmi:type="uml:Signal" xmi:id="_bFeap2_LtUqmPrEW3Q2Gwb" name="no restart 45 s after the death certificate"/>
+    <packagedElement xmi:type="uml:SignalEvent" xmi:id="_JxGUhOkoeKO-obUPq9r83V" name="no restart 45 s after the death certificate" signal="_bFeap2_LtUqmPrEW3Q2Gwb"/>
+    <packagedElement xmi:type="uml:StateMachine" xmi:id="__xnKzTLrUhTKTbC4-fXzBg" name="MON SM1 Node Watchdog">
+      <region xmi:type="uml:Region" xmi:id="_mZUYOX0PMRcLxNZgtTOGA8" name="Node watchdog">
+        <transition xmi:type="uml:Transition" xmi:id="_jV0aeN7jiZ610ZgNGLrgCV" source="_GFDzbCbq6kVYVLhBbnwCGl" target="_FBN9YMMDL8EPArI6JLdQby">
         </transition>
-        <transition xmi:type="uml:Transition" xmi:id="_9mgk6BOmHcyap4Wzfkj1qr" source="_1pjLaxxsspUtqxlPBNWLL1" target="_YgNb9KTeOSaRZYIwgnhbyG">
-          <trigger xmi:type="uml:Trigger" xmi:id="_aevZldHf5-0Rz5qg0QJlbo" name="birth certificate" event="_lBgDL1s8xdf-VEgwqBx9F-"/>
+        <transition xmi:type="uml:Transition" xmi:id="_z3S82AORpoiQIojHHCGi5a" source="_FBN9YMMDL8EPArI6JLdQby" target="_RnfNgmFKpk4tLA7BpD63m8">
+          <trigger xmi:type="uml:Trigger" xmi:id="_3Ky5x5j803MKubPQ9k-U_T" name="birth certificate" event="_wye29mgo8UtsYL1HvP6tXw"/>
         </transition>
-        <transition xmi:type="uml:Transition" xmi:id="_ela1i_FSyPG9R3plHcyFAU" source="_YgNb9KTeOSaRZYIwgnhbyG" target="_bmGTcOXmz20PKgfvnUD-Bq">
-          <trigger xmi:type="uml:Trigger" xmi:id="_GzeZUGnThC9cWfzC63PKwo" name="no heartbeat for 3 x T_hb" event="_X5xUvyp8l34HPvwn4USp-v"/>
+        <transition xmi:type="uml:Transition" xmi:id="_yD3R3pFoPUamkCMAsULY18" source="_RnfNgmFKpk4tLA7BpD63m8" target="_Bu3cufTs7AYMAVXV7zg6iw">
+          <trigger xmi:type="uml:Trigger" xmi:id="_lmmXaBBb6hOdYbLWJpz6Hy" name="no heartbeat for 3 x T_hb" event="_QcvoFc9LwMDwPzJZ4N1ETj"/>
         </transition>
-        <transition xmi:type="uml:Transition" xmi:id="_oQ5Jxy_naqC53msQ2Wm77Q" source="_bmGTcOXmz20PKgfvnUD-Bq" target="_YgNb9KTeOSaRZYIwgnhbyG">
-          <trigger xmi:type="uml:Trigger" xmi:id="_zZfh-KTi7zjTnarVgC0Bll" name="heartbeat" event="_e7wZOuZafqsO3OEHFb6AqK"/>
+        <transition xmi:type="uml:Transition" xmi:id="_o4eZKvdBIjF_Ri9h5rybMO" source="_Bu3cufTs7AYMAVXV7zg6iw" target="_RnfNgmFKpk4tLA7BpD63m8">
+          <trigger xmi:type="uml:Trigger" xmi:id="_hpoNJ21g8Qttj63TNL-9-5" name="heartbeat" event="_P9N3GqvvrxAAIa9Bs30VGo"/>
         </transition>
-        <transition xmi:type="uml:Transition" xmi:id="_sNxasO_UTkW59p3YMhvYJd" source="_YgNb9KTeOSaRZYIwgnhbyG" target="_yuLMB_dAqw5wpMfufpkSJ6">
-          <trigger xmi:type="uml:Trigger" xmi:id="_8SDrzye3LWMn0MlFxab7wV" name="death certificate" event="_GgIR3rVpFSBbQz2adVrb-v"/>
+        <transition xmi:type="uml:Transition" xmi:id="_lcHPcR2lnjsOh3eD33t9-h" source="_Bu3cufTs7AYMAVXV7zg6iw" target="_RnfNgmFKpk4tLA7BpD63m8">
+          <effect xmi:type="uml:OpaqueBehavior" xmi:id="_l2AFW3FjX7_eJFI9dHf-C5" name="restarted by the supervisor; the controller ticket stays open"/>
+          <trigger xmi:type="uml:Trigger" xmi:id="_sF623rohBULDaCofzy94eq" name="birth certificate" event="_wye29mgo8UtsYL1HvP6tXw"/>
         </transition>
-        <transition xmi:type="uml:Transition" xmi:id="_JxmofH0SEny54WIJOrCJdC" source="_bmGTcOXmz20PKgfvnUD-Bq" target="_yuLMB_dAqw5wpMfufpkSJ6">
-          <trigger xmi:type="uml:Trigger" xmi:id="_fi9sdXXlrn-bm-J-pdsXlY" name="death certificate" event="_GgIR3rVpFSBbQz2adVrb-v"/>
+        <transition xmi:type="uml:Transition" xmi:id="_MPH7I8s7AtG-XJe71nshQH" source="_RnfNgmFKpk4tLA7BpD63m8" target="_usDJrXrMYVPoxcX0My86Gg">
+          <trigger xmi:type="uml:Trigger" xmi:id="_0E53vh6qxaIWbT7Yc6IF-r" name="death certificate" event="_cr6zer-iMXaIyY_dmL68B_"/>
         </transition>
-        <transition xmi:type="uml:Transition" xmi:id="_4RX7Nf8cvhgYzWVJac5iex" source="_yuLMB_dAqw5wpMfufpkSJ6" target="_YgNb9KTeOSaRZYIwgnhbyG">
-          <trigger xmi:type="uml:Trigger" xmi:id="__sfTGGvXWncoL9GGUTDXAa" name="birth certificate" event="_lBgDL1s8xdf-VEgwqBx9F-"/>
+        <transition xmi:type="uml:Transition" xmi:id="_2M484F4LDTYrVgxJIRN21u" source="_Bu3cufTs7AYMAVXV7zg6iw" target="_usDJrXrMYVPoxcX0My86Gg">
+          <trigger xmi:type="uml:Trigger" xmi:id="_r1cJrnEPA33nuASEoEMg4E" name="death certificate" event="_cr6zer-iMXaIyY_dmL68B_"/>
         </transition>
-        <transition xmi:type="uml:Transition" xmi:id="_84zGO5L0IyRKr60zVenLdj" source="_yuLMB_dAqw5wpMfufpkSJ6" target="_3g1wgeDv4y28w1l9bA2UUK">
-          <trigger xmi:type="uml:Trigger" xmi:id="_eOeIVEo9EpG2-xKkM7gvYf" name="no restart after 45 s" event="_kMi_xm81R3-s3jdQNYNX-d"/>
+        <transition xmi:type="uml:Transition" xmi:id="_-vSMhPL9KF1M7nWKvCrUgO" source="_usDJrXrMYVPoxcX0My86Gg" target="_RnfNgmFKpk4tLA7BpD63m8">
+          <trigger xmi:type="uml:Trigger" xmi:id="_z5gb7YXmoyRs3iYClkRrnR" name="birth certificate" event="_wye29mgo8UtsYL1HvP6tXw"/>
         </transition>
-        <transition xmi:type="uml:Transition" xmi:id="_U2XCe-Ha2LUeINCXkJy09l" source="_3g1wgeDv4y28w1l9bA2UUK" target="_YgNb9KTeOSaRZYIwgnhbyG">
-          <effect xmi:type="uml:OpaqueBehavior" xmi:id="_quxeYDoUDSDtLj_tZHExns" name="close the container ticket"/>
-          <trigger xmi:type="uml:Trigger" xmi:id="_weS6XlV5LgExDOBnDDlUqS" name="birth certificate" event="_lBgDL1s8xdf-VEgwqBx9F-"/>
+        <transition xmi:type="uml:Transition" xmi:id="_iwaDiTu5OMBNxbco0gB74x" source="_usDJrXrMYVPoxcX0My86Gg" target="_aSCypOtCkcyQozX0Lmqwgr">
+          <trigger xmi:type="uml:Trigger" xmi:id="_OrJdG9Q_Ljj-ok0CPNdFFL" name="no birth certificate after 5 s" event="_KcUdbNqEHNDMgq-yYzCnVo"/>
         </transition>
-        <subvertex xmi:type="uml:Pseudostate" xmi:id="_-QTmxRNNkEDqDbIM4V18gX" name="Initial"/>
-        <subvertex xmi:type="uml:State" xmi:id="_1pjLaxxsspUtqxlPBNWLL1" name="Unknown">
-          <doActivity xmi:type="uml:OpaqueBehavior" xmi:id="_SLeA0m3aFJ8FFIa1JAadjk" name="wait for a birth certificate"/>
+        <transition xmi:type="uml:Transition" xmi:id="_NBhgr0ZvpiQD3hzniwNqQ_" source="_aSCypOtCkcyQozX0Lmqwgr" target="_RnfNgmFKpk4tLA7BpD63m8">
+          <trigger xmi:type="uml:Trigger" xmi:id="_hr12t9xbe0m60OCPGefM1B" name="birth certificate" event="_wye29mgo8UtsYL1HvP6tXw"/>
+        </transition>
+        <transition xmi:type="uml:Transition" xmi:id="_hNp4owGWRT__K7w9P_A7-f" source="_aSCypOtCkcyQozX0Lmqwgr" target="_XBa-oP915pkISQnUZskyzG">
+          <trigger xmi:type="uml:Trigger" xmi:id="_diVcC5iMp8UEUAnsVS1x_G" name="no restart 45 s after the death certificate" event="_JxGUhOkoeKO-obUPq9r83V"/>
+        </transition>
+        <transition xmi:type="uml:Transition" xmi:id="_ch2VjVQoK4Qa5IUWyMdTo_" source="_XBa-oP915pkISQnUZskyzG" target="_RnfNgmFKpk4tLA7BpD63m8">
+          <effect xmi:type="uml:OpaqueBehavior" xmi:id="_ItLzaiw8Ht2NPPTbJIRTZW" name="close the container ticket"/>
+          <trigger xmi:type="uml:Trigger" xmi:id="_Ts6PQIhebsEoPxl5VuMmDZ" name="birth certificate" event="_wye29mgo8UtsYL1HvP6tXw"/>
+        </transition>
+        <subvertex xmi:type="uml:Pseudostate" xmi:id="_GFDzbCbq6kVYVLhBbnwCGl" name="Initial"/>
+        <subvertex xmi:type="uml:State" xmi:id="_FBN9YMMDL8EPArI6JLdQby" name="Unknown">
+          <doActivity xmi:type="uml:OpaqueBehavior" xmi:id="_4WrWFwer6f1UOEsOyrj1Wz" name="wait for a birth certificate"/>
         </subvertex>
-        <subvertex xmi:type="uml:State" xmi:id="_YgNb9KTeOSaRZYIwgnhbyG" name="Online">
-          <doActivity xmi:type="uml:OpaqueBehavior" xmi:id="_6jMm11mwN3GZxbF8_oXyIr" name="watch the heartbeat of the node"/>
-          <entry xmi:type="uml:OpaqueBehavior" xmi:id="_QcmhIIKO6mQ6-mSsNmgpE8" name="release the band sections halted for this node"/>
+        <subvertex xmi:type="uml:State" xmi:id="_RnfNgmFKpk4tLA7BpD63m8" name="Online">
+          <doActivity xmi:type="uml:OpaqueBehavior" xmi:id="_-NPexRnE5K9cns6sT6PFQJ" name="watch the heartbeat of the node"/>
+          <entry xmi:type="uml:OpaqueBehavior" xmi:id="_adRnamqFZgMmz-7c-bXObc" name="release the band sections halted for this node"/>
         </subvertex>
-        <subvertex xmi:type="uml:State" xmi:id="_bmGTcOXmz20PKgfvnUD-Bq" name="Silent">
-          <doActivity xmi:type="uml:OpaqueBehavior" xmi:id="_QB-BGlL97LUEzcG6MVERYu" name="keep the sections halted"/>
-          <entry xmi:type="uml:OpaqueBehavior" xmi:id="_rPWDKSp0iKIQP6l5I-1ct0" name="mark the node faulty (FC28), halt its band sections"/>
+        <subvertex xmi:type="uml:State" xmi:id="_Bu3cufTs7AYMAVXV7zg6iw" name="Silent">
+          <doActivity xmi:type="uml:OpaqueBehavior" xmi:id="_S_fb9_2nDjj3IDd6BT2t5U" name="keep the sections halted"/>
+          <entry xmi:type="uml:OpaqueBehavior" xmi:id="_uBvudVOZjGz0sx2cASa5wO" name="mark the node faulty (FC28), Maintenance ticket for the controller, halt its band sections, ask the supervisor to restart the container"/>
         </subvertex>
-        <subvertex xmi:type="uml:State" xmi:id="_yuLMB_dAqw5wpMfufpkSJ6" name="Dead">
-          <doActivity xmi:type="uml:OpaqueBehavior" xmi:id="_xCUyu5fFdDIgRwHN4-r1WD" name="wait for the container to restart"/>
-          <entry xmi:type="uml:OpaqueBehavior" xmi:id="_kGqUpVhPH8Otmm6Wn_2Z6i" name="halt the band sections of the node"/>
+        <subvertex xmi:type="uml:State" xmi:id="_usDJrXrMYVPoxcX0My86Gg" name="Dead">
+          <doActivity xmi:type="uml:OpaqueBehavior" xmi:id="_5TWJY0RuCvcnSGH-YQLHB7" name="wait for the container to restart"/>
+          <entry xmi:type="uml:OpaqueBehavior" xmi:id="_tA02o6IMkMjkBsgxP4AFmW" name="halt the band sections of the node"/>
         </subvertex>
-        <subvertex xmi:type="uml:State" xmi:id="_3g1wgeDv4y28w1l9bA2UUK" name="Escalated">
-          <doActivity xmi:type="uml:OpaqueBehavior" xmi:id="_qtOq0C6VpsdzANbBQwlbxN" name="wait for the container to restart"/>
-          <entry xmi:type="uml:OpaqueBehavior" xmi:id="_pz65xC5f61DT8qGcEDCIcO" name="error event FC27, Maintenance ticket for the container"/>
+        <subvertex xmi:type="uml:State" xmi:id="_aSCypOtCkcyQozX0Lmqwgr" name="Restart Requested">
+          <doActivity xmi:type="uml:OpaqueBehavior" xmi:id="_e_zzOxhF9ArEPzubnJiRH0" name="wait for the restarted container"/>
+          <entry xmi:type="uml:OpaqueBehavior" xmi:id="_CFX9--egsbRlF3Z7Poh7sr" name="warning FC27, ask the supervisor to restart the container"/>
+        </subvertex>
+        <subvertex xmi:type="uml:State" xmi:id="_XBa-oP915pkISQnUZskyzG" name="Escalated">
+          <doActivity xmi:type="uml:OpaqueBehavior" xmi:id="_dZbBDPu6v6EmFa3ou9sRfA" name="wait for the container to restart"/>
+          <entry xmi:type="uml:OpaqueBehavior" xmi:id="_5bMmrdupg6TBh31ZMWudXO" name="error event FC27, Maintenance ticket for the container"/>
         </subvertex>
       </region>
     </packagedElement>
-    <packagedElement xmi:type="uml:Signal" xmi:id="_IwI-mCIdtVZCrIRqdkWMLt" name="error event with a machine id"/>
-    <packagedElement xmi:type="uml:SignalEvent" xmi:id="_sM_VOnBpZ3br4XC586-rNO" name="error event with a machine id" signal="_IwI-mCIdtVZCrIRqdkWMLt"/>
-    <packagedElement xmi:type="uml:Signal" xmi:id="_rtsIBdaq4fNZRwxAVoi0DP" name="Repair confirmed"/>
-    <packagedElement xmi:type="uml:SignalEvent" xmi:id="_VceUpfPgubhuGsDiV_jbIa" name="Repair confirmed" signal="_rtsIBdaq4fNZRwxAVoi0DP"/>
-    <packagedElement xmi:type="uml:Signal" xmi:id="_DYSBjR7yMkXhbpMBovKi_p" name="container reborn"/>
-    <packagedElement xmi:type="uml:SignalEvent" xmi:id="_mUqsjmCY-7l0ZRDpD74eli" name="container reborn" signal="_DYSBjR7yMkXhbpMBovKi_p"/>
-    <packagedElement xmi:type="uml:StateMachine" xmi:id="_86jmqtb-_ksrRNkruP2bYq" name="MON SM2 Ticket Lifecycle">
-      <region xmi:type="uml:Region" xmi:id="_pNo41UL0uss1gw7n7qYz5P" name="Ticket lifecycle">
-        <transition xmi:type="uml:Transition" xmi:id="_Sqfw47tY5VDXWZncjdFbLI" source="_P1z4SSTwvBgC3gQ0pTYObB" target="_jHhNH78dePpTRunvhhjLXK">
-          <trigger xmi:type="uml:Trigger" xmi:id="_0y0Iaa17C7sU_MYQ4vaQIz" name="error event with a machine id" event="_sM_VOnBpZ3br4XC586-rNO"/>
+    <packagedElement xmi:type="uml:Signal" xmi:id="_MN99630Mn1thToExGzsiAs" name="error event with a machine id"/>
+    <packagedElement xmi:type="uml:SignalEvent" xmi:id="_zFcR1RiNzn7tzwnubNzEBu" name="error event with a machine id" signal="_MN99630Mn1thToExGzsiAs"/>
+    <packagedElement xmi:type="uml:Signal" xmi:id="_7XNy4u1YoDggRG5Db-2-qo" name="Repair confirmed"/>
+    <packagedElement xmi:type="uml:SignalEvent" xmi:id="_jrGNfZYyO5dAX4Z7W5WE3H" name="Repair confirmed" signal="_7XNy4u1YoDggRG5Db-2-qo"/>
+    <packagedElement xmi:type="uml:Signal" xmi:id="_yFJ7pZySvNo_RTZZSk160s" name="container reborn"/>
+    <packagedElement xmi:type="uml:SignalEvent" xmi:id="_Br5aNaBRKlYOM5lBaFjWSd" name="container reborn" signal="_yFJ7pZySvNo_RTZZSk160s"/>
+    <packagedElement xmi:type="uml:StateMachine" xmi:id="_gJ9KoMekQ4LyQ87yF6ql6v" name="MON SM2 Ticket Lifecycle">
+      <region xmi:type="uml:Region" xmi:id="_Bi2FETWPDN5lZIMqPIBW9d" name="Ticket lifecycle">
+        <transition xmi:type="uml:Transition" xmi:id="_dEUg-q6Ao30ZmnB0flEEGj" source="_mBwzG3m69_Gmu-HFF1pL29" target="_fRpZ0CiMECFIE2UhMaInXT">
+          <trigger xmi:type="uml:Trigger" xmi:id="_ZQ3FLf5CTr10w_BnfWcsip" name="error event with a machine id" event="_zFcR1RiNzn7tzwnubNzEBu"/>
         </transition>
-        <transition xmi:type="uml:Transition" xmi:id="_bCpwe_anabs6MjmUoOV8k6" source="_jHhNH78dePpTRunvhhjLXK" target="_10OoYSlrP8fD9ESjBmD2EY">
-          <trigger xmi:type="uml:Trigger" xmi:id="_NHVKVFp7BHLF-Q8ECP--b9" name="Repair confirmed" event="_VceUpfPgubhuGsDiV_jbIa"/>
+        <transition xmi:type="uml:Transition" xmi:id="_k460c9nn48jK0rinTX40rP" source="_fRpZ0CiMECFIE2UhMaInXT" target="_7t1TLlNVgEJlY_Yziwlums">
+          <trigger xmi:type="uml:Trigger" xmi:id="_iIX2m22zHlBxtaGyzAvtJG" name="Repair confirmed" event="_jrGNfZYyO5dAX4Z7W5WE3H"/>
         </transition>
-        <transition xmi:type="uml:Transition" xmi:id="_6VtK0mzn704DtyIvvUreCb" guard="_1hVPwiF4iCyjCxuWiA3pF_" source="_jHhNH78dePpTRunvhhjLXK" target="_10OoYSlrP8fD9ESjBmD2EY">
-          <ownedRule xmi:type="uml:Constraint" xmi:id="_1hVPwiF4iCyjCxuWiA3pF_" name="container ticket">
-            <specification xmi:type="uml:LiteralString" xmi:id="_IxwZXI5AuA0XIL3SR9WEez" value="container ticket"/>
+        <transition xmi:type="uml:Transition" xmi:id="_FP6IiEgmeRrye3E6GAt3XB" guard="_-b-aMlQ4IaiEu4pX6KoU_t" source="_fRpZ0CiMECFIE2UhMaInXT" target="_7t1TLlNVgEJlY_Yziwlums">
+          <ownedRule xmi:type="uml:Constraint" xmi:id="_-b-aMlQ4IaiEu4pX6KoU_t" name="container ticket">
+            <specification xmi:type="uml:LiteralString" xmi:id="_go1h5_IVQ8gkWv0H_Z5lB4" value="container ticket"/>
           </ownedRule>
-          <trigger xmi:type="uml:Trigger" xmi:id="_QwdodvCLizJ4K87B8mRriO" name="container reborn" event="_mUqsjmCY-7l0ZRDpD74eli"/>
+          <trigger xmi:type="uml:Trigger" xmi:id="_Of4blgQkCYIBIS3PFYphNW" name="container reborn" event="_Br5aNaBRKlYOM5lBaFjWSd"/>
         </transition>
-        <transition xmi:type="uml:Transition" xmi:id="_LzRZlmcTn9JRIMXQsiKbWX" source="_10OoYSlrP8fD9ESjBmD2EY" target="_kVcopiBnqmhMOHoYIc6Dc_">
+        <transition xmi:type="uml:Transition" xmi:id="__m9E-HMJwe06OiI1MFzdle" source="_7t1TLlNVgEJlY_Yziwlums" target="_Sux3Vv--7M0-EYnKbHYNez">
         </transition>
-        <subvertex xmi:type="uml:Pseudostate" xmi:id="_P1z4SSTwvBgC3gQ0pTYObB" name="Initial"/>
-        <subvertex xmi:type="uml:State" xmi:id="_jHhNH78dePpTRunvhhjLXK" name="Open">
-          <doActivity xmi:type="uml:OpaqueBehavior" xmi:id="_b6jlY-Eod77PT3kldIhhIt" name="show the ticket on the dashboard"/>
-          <entry xmi:type="uml:OpaqueBehavior" xmi:id="_bFSopT4PBw_0q-qnJZGdqC" name="open a ticket for the machine, one open ticket per machine"/>
+        <subvertex xmi:type="uml:Pseudostate" xmi:id="_mBwzG3m69_Gmu-HFF1pL29" name="Initial"/>
+        <subvertex xmi:type="uml:State" xmi:id="_fRpZ0CiMECFIE2UhMaInXT" name="Open">
+          <doActivity xmi:type="uml:OpaqueBehavior" xmi:id="_iut0BxmWeR4dwyYVUaxP31" name="show the ticket on the dashboard"/>
+          <entry xmi:type="uml:OpaqueBehavior" xmi:id="_3h9k3YlggR8hiLnke1f_cX" name="open a ticket for the machine, one open ticket per machine"/>
         </subvertex>
-        <subvertex xmi:type="uml:State" xmi:id="_10OoYSlrP8fD9ESjBmD2EY" name="Closed">
-          <entry xmi:type="uml:OpaqueBehavior" xmi:id="_WsPtJIa4LN_cRaqRC797h6" name="close the ticket"/>
+        <subvertex xmi:type="uml:State" xmi:id="_7t1TLlNVgEJlY_Yziwlums" name="Closed">
+          <entry xmi:type="uml:OpaqueBehavior" xmi:id="_r6uhWDpiEjeLkAL1tOjxQZ" name="close the ticket"/>
         </subvertex>
-        <subvertex xmi:type="uml:FinalState" xmi:id="_kVcopiBnqmhMOHoYIc6Dc_" name="Final"/>
+        <subvertex xmi:type="uml:FinalState" xmi:id="_Sux3Vv--7M0-EYnKbHYNez" name="Final"/>
       </region>
     </packagedElement>
   </uml:Model>
