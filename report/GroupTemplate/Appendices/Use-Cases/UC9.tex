@@ -1,0 +1,50 @@
+\begin{xltabular}{\linewidth}{@{}LX@{}}
+\caption{UC9 -- Baking and Inspecting Cakes}
+\label{tab:uc9} \\
+\toprule
+\textbf{Actors:} & Baking Tunnel, \gls{tec}, \gls{tec}'s Temperature Sensor, Refuse Container, Transport/Conveyor System, Maintenance Department \\
+\midrule
+\textbf{Description:} & The process of baking the raw cakes in their pans, inspecting them upon exit, and discarding any non-conforming cakes.\\
+\midrule
+\textbf{Preconditions:} &  
+\begin{usecaseitemize}
+    \item The Transport/Conveyor System is active (24/7 operation),
+    \item the Baking tunnel is within its target temperature range, and
+    \item a pan with raw batter has made it to the Baking Tunnel. 
+\end{usecaseitemize}
+\\
+\midrule
+\textbf{Postconditions:} & 
+The system may find itself in any of the following, but not multiple, postconditions:
+\begin{usecaseitemize}
+    \item The cake exits the Baking Tunnel fully baked, or
+    \item the non-conforming cake is discarded into the Refuse Container. 
+\end{usecaseitemize}
+\\
+\midrule
+\textbf{Normal Flow:} & 
+\ucimage{0.85\linewidth}{Appendices/Use-Cases/Resources/UC9-Standard.pdf}
+\\
+\midrule
+\textbf{Alternative Flows:} & None. \\
+\midrule
+\textbf{Exceptions:} & None. \\
+\midrule
+\textbf{Includes:} & None. \\
+\midrule
+\textbf{Priority:} & Normal. \\
+\midrule
+\textbf{Frequency of Use:} & Continuous. \\
+\midrule
+\textbf{Business Rules:} & 
+\begin{usecaseitemize}
+    \item The internal temperature of each cake upon exiting the Baking Tunnel must be $97^{\circ}\mathrm{C} \pm 0.5^{\circ}\mathrm{C}$.
+\end{usecaseitemize}
+\\
+\midrule
+\textbf{Special Requirements:} & None. \\
+\midrule
+\textbf{Notes and Issues:} & None. \\
+\bottomrule
+\end{xltabular}
+ 

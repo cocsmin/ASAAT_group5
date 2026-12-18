@@ -1,0 +1,34 @@
+\documentclass[../../main]{subfiles}
+
+\begin{document}
+
+\subsubsection{Line Monitoring \& Health System}
+
+\textbf{Scope:} observation, reporting, traceability, and the maintenance response --- across every other system.
+
+\begin{table*}[t]
+\centering
+\caption{Line Monitoring \& Health System.}
+\label{tab:sys-monitor}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.5cm} X >{\raggedright\arraybackslash}p{4.0cm}@{}}
+\toprule
+\textbf{Subsystem} & \textbf{Responsibility} & \textbf{24/7 / Deployability} \\
+\midrule
+Health Detection \& Alerting
+  & Polls/receives health state across all systems, detects faults, publishes fault events and asks the container platform to restart a frozen controller
+  & Must be available when monitored systems fail \\
+\addlinespace
+Traceability \& Event Logging
+  & Records batch traceability, discards and quality events for reporting and recall
+  & Continuous; regulatory relevance \\
+\addlinespace
+Maintenance Management
+  & Ticketing, dispatch, repair tracking and preventive maintenance planning
+  & Human-time; may be briefly unavailable \\
+\bottomrule
+
+\end{tabularx}
+\end{table*}
+
+\end{document}

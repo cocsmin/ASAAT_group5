@@ -1,0 +1,33 @@
+\documentclass[../../main]{subfiles}
+
+\begin{document}
+
+\subsubsection{Band Transport System}
+
+\textbf{Scope:} the shared physical conveyance that every other line system stands on --- section coordination, drive supervision, and pan traffic.
+
+\begin{table*}[t]
+\centering
+\caption{Band Transport System.}
+\label{tab:sys-band}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.5cm} X >{\raggedright\arraybackslash}p{4.0cm}@{}}
+\toprule
+\textbf{Subsystem} & \textbf{Responsibility} & \textbf{24/7 / Deployability} \\
+\midrule
+Section Coordination \& Interlocks
+  & Owns planned stop/start sequences and the interlock rules between adjacent sections. Also holds which section feeds which, used to derive safe stop/start orders
+  & Degrades rather than fails \\
+\addlinespace
+Section Drive Supervision
+  & Issues commanded state to per-section drive controllers and tracks which sections are running
+  & Per-section controllers run autonomously \\
+\addlinespace
+Pan Spacing \& Position Tracking
+  & Tracks pan positions along sections and enforces correct spacing for the band speed
+  & 24/7 \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\end{document}

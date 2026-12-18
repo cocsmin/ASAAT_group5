@@ -1,0 +1,46 @@
+\begin{xltabular}{\linewidth}{@{}LX@{}}
+\caption{UC4 -- Mix Batch}
+\label{tab:uc4} \\
+\toprule
+\textbf{Actors:} & Mixer Controller \\
+\midrule
+\textbf{Description:} & The process for mixing the raw ingredients, pre-loaded into the mixer, into a finished batter. \\
+\midrule
+\textbf{Preconditions:} & 
+\begin{usecaseitemize}
+    \item Weighed ingredients have been loaded into the mixer.
+\end{usecaseitemize}
+\\
+\midrule
+\textbf{Postconditions:} & 
+\begin{usecaseitemize}
+    \item The batter is fully mixed, ready for depositing into baking pans on the conveyor.
+\end{usecaseitemize}
+\\
+\midrule
+\textbf{Normal Flow:} & 
+\ucimage{0.85\linewidth}{Appendices/Use-Cases/Resources/UC4-Standard.pdf}
+\\
+\midrule
+\textbf{Alternative Flows:} & None. \\
+\midrule
+\textbf{Exceptions:} & None. \\
+\midrule
+\textbf{Includes:} & None. \\
+\midrule
+\textbf{Priority:} & High. \\
+\midrule
+\textbf{Frequency of Use:} & Event-Triggered. \\
+\midrule
+\textbf{Business Rules:} & 
+\begin{usecaseitemize}
+    \item Every mixed batter batch must be human-inspected before being allowed for further production.
+\end{usecaseitemize}
+\\
+\midrule
+\textbf{Special Requirements:} & None. \\
+\midrule
+\textbf{Notes and Issues:} & None. \\
+\bottomrule
+\end{xltabular}
+ 

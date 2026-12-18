@@ -1,0 +1,46 @@
+\begin{xltabular}{\linewidth}{@{}LX@{}}
+\caption{UC1 -- Retrieving Ingredients from Warehouse}
+\label{tab:uc1} \\
+\toprule
+\textbf{Actors:} & Production Scheduler, Warehouse Management System, Logistics Department \\
+\midrule
+\textbf{Description:} & The process of feeding raw ingredients from storage into the batter-mixer. \\
+\midrule
+\textbf{Preconditions:} & 
+\begin{usecaseitemize} 
+    \item A new batter mixing process has been scheduled, and
+    \item All required ingredients are in stock.
+\end{usecaseitemize} \\
+\midrule
+\textbf{Postconditions:} & 
+\begin{usecaseitemize}
+    \item Ingredients are staged at the batching station, and
+    \item The Warehouse Management System’s inventory reflects the withdrawal.
+\end{usecaseitemize}
+\\
+\midrule
+\textbf{Normal Flow:} & 
+\ucimage{0.75\linewidth}{Appendices/Use-Cases/Resources/UC1-Standard.pdf} \\
+\midrule
+\textbf{Alternative Flows:} & None. \\
+\midrule
+\textbf{Exceptions:} & None. \\
+\midrule
+\textbf{Includes:} & None. \\
+\midrule
+\textbf{Priority:} & Critical. \\
+\midrule
+\textbf{Frequency of Use:} & Event-Triggered. \\
+\midrule
+\textbf{Business Rules:} & 
+\begin{usecaseitemize}
+    \item Only organic ingredients may be used in cake production.
+\end{usecaseitemize}
+\\
+\midrule
+\textbf{Special Requirements:} & None. \\
+\midrule
+\textbf{Notes and Issues:} & None. \\
+\bottomrule
+\end{xltabular}
+ 

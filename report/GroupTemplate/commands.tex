@@ -1,0 +1,21 @@
+\newcommand{\uctop}{\rule{0pt}{2.2ex}}
+\newcommand{\ucbot}{\rule[-4ex]{0pt}{0pt}}
+\newlist{usecaseitemize}{itemize}{1}
+\setlist[usecaseitemize]{topsep=0pt, partopsep=0pt, parsep=0pt,
+  itemsep=2pt, leftmargin=*, label=\textbullet,
+  before=\uctop, after=\ucbot}
+
+\newlist{usecaseenumerate}{enumerate}{1}
+\setlist[usecaseenumerate]{topsep=0pt, partopsep=0pt, parsep=0pt,
+  itemsep=2pt, leftmargin=*, label=\arabic*.,
+  before=\uctop, after=\ucbot}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\newcommand{\ucimage}[2]{%
+  \begingroup
+  \setbox0=\hbox{\includegraphics[width=#1]{#2}}%
+  \raisebox{\dimexpr\ht\strutbox-\ht0\relax}{\usebox0}%
+  \par
+  \endgroup
+}

@@ -1,0 +1,51 @@
+\begin{xltabular}{\linewidth}{@{}LX@{}}
+\caption{UC13 -- Inspecting Cake Quality}
+\label{tab:uc13} \\
+\toprule
+\textbf{Actors:} & Vision Camera, Weight-Checker, Metal Detector, Food Quality Control Department, Transport/Conveyor System \\
+\midrule
+\textbf{Description:} & Visually inspecting the cakes through AI Image recognition algorithms to determine whether they are good for sale. \\
+\midrule
+\textbf{Preconditions:} & 
+\begin{usecaseitemize}
+    \item The cake has been depanned, and
+    \item the depanned cake has reached the visual inspection area.
+\end{usecaseitemize}
+\\
+\midrule
+\textbf{Postconditions:} & 
+The system may find itself in any of the following, but not multiple, postconditions:
+\begin{usecaseitemize}
+    \item The cake passed inspection and is forwarded for packaging, or
+    \item the cake did not pass inspection and is sent to be discarded.
+\end{usecaseitemize}
+\\
+\midrule
+\textbf{Normal Flow:} & 
+\ucimage{\linewidth}{Appendices/Use-Cases/Resources/UC13-Standard.pdf}
+\\
+\midrule
+\textbf{Alternative Flows:} & None. \\
+\midrule
+\textbf{Exceptions:} & None. \\
+\midrule
+\textbf{Includes:} & None. \\
+\midrule
+\textbf{Priority:} & Critical. \\
+\midrule
+\textbf{Frequency of Use:} & \gls{wdt}. \\
+\midrule
+\textbf{Business Rules:} & 
+\begin{usecaseitemize}
+    \item Only cakes weighing within the regulatory standard deviation of the target weight may pass inspection,
+    \item only cakes passing visual inspection may proceed to packaging, and
+    \item only cakes containing no metal contaminants may proceed to packaging. 
+\end{usecaseitemize}
+\\
+\midrule
+\textbf{Special Requirements:} & None. \\
+\midrule
+\textbf{Notes and Issues:} & None. \\
+\bottomrule
+\end{xltabular}
+ 

@@ -1,0 +1,16 @@
+\documentclass[../../main]{subfiles}
+
+\begin{document}
+In recent years, widespread digitalisation and technological advancements produced the fourth industrial revolution, also known as Industry 4.0 (I4.0) \cite{lasiIndustry402014}. Where earlier lines ran statically programmed machinery, I4.0 production combines physical manufacturing equipment with distributed software systems and smart sensors to achieve rapid and efficient production \cite{wanSoftwareDefinedIndustrialInternet2016}. 
+
+However, coordinating such systems is an architectural challenge, especially in software engineering. Modern production pipelines must exchange information reliably across diverse stations that often involve different programming languages and protocols \cite{wanSoftwareDefinedIndustrialInternet2016}. Among the quality attributes required in a continuous manufacturing line, availability is critical: if a single station malfunctions, the stations feeding it stall and in-progress batches are ruined, which slows production and creates additional costs and losses \cite{bass2021software}. Supporting continuous 24/7 operation in a distributed environment therefore demands an architecture that balances modularity and station independence with a good fault tolerance.
+
+To investigate these architectural trade-offs, this paper presents the design, formal verification and evaluation of an availability-focused software architecture prototype for an automated I4.0 cake factory production line. The project models an end-to-end production workflow spanning six systems (Batter Preparation, Thermal Processing, Finishing and Packaging, Band Transport, Line Monitoring and Health, Production and Logistics Management) with their corresponding subsystems. It is  implemented and simulated in Go and containerised as 16 factory microservices (14 production stations, Band Transport and Line Monitor) that communicate via an MQTT Sparkplug B message bus. Parts of the system are formally verified using UPPAAL timed automata and evaluated empirically through fault-injection experiments.
+The structure of the paper is as follows. 
+Section \ref{sec:problem} defines the core architectural problem and research questions.
+Section \ref{sec:related_work} describes similar work in the field and how our contribution fits the field.
+Section \ref{sec:use_case} introduces the cake production use case, while Section \ref{sec:qas} formalises the availability Quality Attribute Scenario (QAS).
+Section~\ref{sec:design_and_analysis_modelling} argues for the design that answers the availability scenario of \autoref{sec:qas}, shows its model, and derives the bounds it promises.
+Section~\ref{sec:formal_v_and_v} presents the formal specification and verification results in UPPAAL.
+Section \ref{sec:evaluation} describes the simulated fault-injection experiments and analyses the empirical results, and Section~\ref{sec:conclusion} concludes with a summary, discussion, and future work. 
+\end{document}

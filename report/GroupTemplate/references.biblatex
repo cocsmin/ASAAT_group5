@@ -1,0 +1,601 @@
+# BETTER BIBTEX
+# http://127.0.0.1:23119/better-bibtex/export?/group;id:6657694/ASAAT.biblatex
+
+@article{alemaoHowDesignScheduling2022,
+  title = {How to {{Design Scheduling Solutions}} for {{Smart Manufacturing Environments Using RAMI}} 4.0?},
+  author = {Alemão, Duarte and Rocha, Andre Dionisio and Nikghadam-Hojjati, Sanaz and Barata, José},
+  date = {2022},
+  journaltitle = {IEEE Access},
+  volume = {10},
+  pages = {71284--71298},
+  issn = {2169-3536},
+  doi = {10.1109/ACCESS.2022.3187974},
+  url = {https://ieeexplore.ieee.org/document/9813725},
+  urldate = {2026-12-06},
+  abstract = {The scheduling applied to manufacturing represents a huge opportunity for companies to stand out in a world of fast and big changes. Having a reliable scheduling system will allow factories to deal with the significant demand for highly customized products. Although manufacturing scheduling has been deeply studied for decades, there is still a gap between academia and industry, namely because the lack of flexibility and homogeneity among scheduling solutions, which makes them very use case-oriented. Furthermore, the absence of standardization is also making it difficult to implement smart scheduling solutions in industrial scenarios. Thus, this work presents a set of requirements and design principles based on axiomatic design concept, to make the first steps to standardize the designing and development of manufacturing scheduling solutions in the context of Industry 4.0. At the end, is presented a scheduling generic framework targeting smart manufacturing and evaluated in a practical use case.},
+  keywords = {Business,Computer architecture,cyber-physical production systems,design principles,industry 4.0,Job shop scheduling,Manufacturing,Manufacturing scheduling,Production,Production facilities,RAMI4.0,scheduling framework,Smart manufacturing},
+  file = {C:\Users\NiklasBraun\Zotero\storage\L5L5Z2QA\Alemão et al. - 2022 - How to Design Scheduling Solutions for Smart Manufacturing Environments Using RAMI 4.0.pdf}
+}
+
+@article{armAutomatedDesignIntegration2021,
+  title = {Automated {{Design}} and {{Integration}} of {{Asset Administration Shells}} in {{Components}} of {{Industry}} 4.0},
+  author = {Arm, Jakub and Benesl, Tomas and Marcon, Petr and Bradac, Zdenek and Schröder, Tizian and Belyaev, Alexander and Werner, Thomas and Braun, Vlastimil and Kamensky, Pavel and Zezulka, Frantisek and Diedrich, Christian and Dohnal, Premysl},
+  date = {2021-03},
+  journaltitle = {Sensors},
+  volume = {21},
+  number = {6},
+  pages = {2004},
+  publisher = {Multidisciplinary Digital Publishing Institute},
+  issn = {1424-8220},
+  doi = {10.3390/s21062004},
+  url = {https://www.mdpi.com/1424-8220/21/6/2004},
+  urldate = {2026-12-06},
+  abstract = {One of the central concepts in the principles of Industry 4.0 relates to the methodology for designing and implementing the digital shell of the manufacturing process components. This concept, the Asset Administration Shell (AAS), embodies a systematically formed, standardized data envelope of a concrete component within Industry 4.0. The paper discusses the AAS in terms of its structure, its components, the sub-models that form a substantial part of the shell’s content, and its communication protocols (Open Platform Communication—Unified Architecture (OPC UA) and MQTT) or SW interfaces enabling vertical and horizontal communication to involve other components and levels of management systems. Using a case study of a virtual assembly line that integrates AASs into the technological process, the authors present a comprehensive analysis centered on forming AASs for individual components. In the given context, the manual AAS creation mode exploiting framework-based automated generation, which forms the AAS via a configuration wizard, is assessed. Another outcome consists of the activation of a virtual assembly line connected to real AASs, a step that allows us verify the properties of the distributed manufacturing management. Moreover, a discrete event system was modeled for the case study, enabling the effective application of the Industry 4.0 solution.},
+  langid = {english},
+  keywords = {Asset Administration Shell,digital twin,industrial Internet of Things,Industry 4.0,Internet of Things,Manufacturing Execution System,Manufacturing Operation Management,MQTT,Open Platform Communication—Unified Architecture (OPC-UA)},
+  file = {C:\Users\NiklasBraun\Zotero\storage\BFM5WVR3\Arm et al. - 2021 - Automated Design and Integration of Asset Administration Shells in Components of Industry 4.0.pdf}
+}
+
+@article{avizienisBasicConceptsTaxonomy2004,
+  title = {Basic Concepts and Taxonomy of Dependable and Secure Computing},
+  author = {Avizienis, A. and Laprie, J.-C. and Randell, B. and Landwehr, C.},
+  date = {2004-01},
+  journaltitle = {IEEE Transactions on Dependable and Secure Computing},
+  volume = {1},
+  number = {1},
+  pages = {11--33},
+  issn = {1941-0018},
+  doi = {10.1109/TDSC.2004.2},
+  url = {https://ieeexplore.ieee.org/document/1335465},
+  urldate = {2026-12-06},
+  abstract = {This paper gives the main definitions relating to dependability, a generic concept including a special case of such attributes as reliability, availability, safety, integrity, maintainability, etc. Security brings in concerns for confidentiality, in addition to availability and integrity. Basic definitions are given first. They are then commented upon, and supplemented by additional definitions, which address the threats to dependability and security (faults, errors, failures), their attributes, and the means for their achievement (fault prevention, fault tolerance, fault removal, fault forecasting). The aim is to explicate a set of general concepts, of relevance across a wide range of situations and, therefore, helping communication and cooperation among a number of scientific and technical communities, including ones that are concentrating on particular types of system, of system failures, or of causes of system failures.},
+  keywords = {attacks,Availability,Books,Communication system security,errors,failures,fault forecasting.,fault removal,fault tolerance,Fault tolerance,faults,Index Terms- Dependability,Maintenance,Safety,security,Standardization,Taxonomy,trust,Uncertainty,vulnerabilities},
+  file = {C:\Users\NiklasBraun\Zotero\storage\RKTEIU55\Avizienis et al. - 2004 - Basic concepts and taxonomy of dependable and secure computing.pdf}
+}
+
+@report{banksMQTTVersion502019,
+  type = {OASIS Standard},
+  title = {{{MQTT Version}} 5.0},
+  author = {Banks, Andrew and Briggs, Ed and Borgendale, Ken and Gupta, Rahul},
+  date = {2019-03},
+  institution = {OASIS},
+  url = {https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.pdf},
+  urldate = {2026-12-18}
+}
+
+@book{bass2021software,
+  title = {Software {{Architecture}} in {{Practice}}},
+  author = {Bass, Len and Clements, Paul and Kazman, Rick},
+  date = {2021-08},
+  edition = {4},
+  publisher = {Addison-Wesley Professional},
+  chapter = {4.2},
+  isbn = {978-0-13-688609-9}
+}
+
+@incollection{behrmannTutorialUppaal2004,
+  title = {A {{Tutorial}} on {{Uppaal}}},
+  booktitle = {Formal {{Methods}} for the {{Design}} of {{Real-Time Systems}}},
+  author = {Behrmann, Gerd and David, Alexandre and Larsen, Kim G.},
+  editor = {Bernardo, Marco and Corradini, Flavio},
+  date = {2004},
+  series = {Lecture {{Notes}} in {{Computer Science}}},
+  volume = {3185},
+  pages = {200--236},
+  publisher = {Springer},
+  location = {Berlin, Heidelberg},
+  doi = {10.1007/978-3-540-30080-9_7}
+}
+
+@article{danelIntegratedSubsystemsMaterials2024,
+  title = {Integrated {{Subsystems}} of {{Materials}} and {{Information Flow}} for {{Continuous Manufacturing}} of {{Coal}} and {{Steel}}},
+  author = {Danel, Roman and Gajdzik, Bożena},
+  date = {2024-06-23},
+  journaltitle = {Management Systems in Production Engineering},
+  shortjournal = {Manage. Sys. in Prod. En. ONL},
+  volume = {32},
+  number = {2},
+  pages = {174--184},
+  publisher = {STE Group sp. z.o.o.},
+  issn = {2450-5781, 2299-0461},
+  doi = {10.2478/mspe-2024-0017},
+  url = {https://reference-global.com/article/10.2478/mspe-2024-0017},
+  urldate = {2026-12-06},
+  abstract = {{$<$}p{$>$}With the concept of Industry 4.0 production processes are moving towards autonomy and intelligence. Technologies equipped with artificial intelligence (AI) are involved into processes that are more and more digitized. Collaborative technologies are a feature of discrete processes. The automotive industry has achieved many successes in the process innovation towards smart factories. Other plants, such as smelters or coal mining are also striving to develop smart manufacturing with integrated computer systems to support processes. A continuous production is different from a discrete or batch production. Industry 4.0 concept is focused on discrete production (with high level of automation and robotization of manufacturing) meanwhile there is a gap in implementation of these approach in the continuous production. The objective of the publication is to prepare and design the integrated computer management system based on processes realized in coal and steel manufacturing. Coal and steel production are key elements in a chain of any industrial manufacturing e.g. automotive or machinery engineering. These processes are crucial in building of smart value chain. In our paper we present the structure of processes for the continuous production. Based the processes model we proposed the next steps to build the smart manufacturing for continuous production.{$<$}/p{$>$}},
+  langid = {english},
+  file = {C:\Users\NiklasBraun\Zotero\storage\FVFIHC2D\Danel and Gajdzik - 2024 - Integrated Subsystems of Materials and Information Flow for Continuous Manufacturing of Coal and Ste.pdf}
+}
+
+@software{Docker2026Compose,
+  title = {Docker {{Compose}}},
+  author = {{Docker, Inc.}},
+  date = {2026},
+  location = {Palo Alto, CA},
+  url = {https://docs.docker.com/compose/},
+  urldate = {2026-12-18},
+  abstract = {Tool for defining and running multi-container applications. Services, networks and volumes are declared in a YAML file following the Compose Specification and started together with the docker compose command.},
+  organization = {Docker, Inc.},
+  version = {v2},
+  keywords = {containers,software}
+}
+
+@software{Docker2026Desktop,
+  title = {Docker {{Desktop}} for {{Windows}}},
+  author = {{Docker, Inc.}},
+  date = {2026},
+  location = {Palo Alto, CA},
+  url = {https://docs.docker.com/desktop/setup/install/windows-install/},
+  urldate = {2026-12-18},
+  abstract = {Desktop application that runs Docker Engine, the Docker CLI and Docker Compose on Windows inside a lightweight Linux VM, using WSL 2 by default or Hyper-V. Requires 64-bit Windows 10 22H2 or Windows 11 23H2 or later.},
+  organization = {Docker, Inc.},
+  keywords = {containers,software}
+}
+
+@software{Docker2026Docker,
+  title = {Docker},
+  author = {{Docker, Inc.}},
+  date = {2026},
+  location = {Palo Alto, CA},
+  url = {https://docs.docker.com/},
+  urldate = {2026-12-18},
+  abstract = {Platform for building, shipping and running applications in containers. Docker Engine builds images from Dockerfiles and runs each container as an isolated process with its own filesystem, network and resource limits, and can restart containers according to a restart policy.},
+  organization = {Docker, Inc.},
+  keywords = {containers,software}
+}
+
+@article{dornhoferSimulationSmartFactory2020,
+  title = {Simulation of {{Smart Factory Processes Applying Multi-Agent-Systems}}—{{A Knowledge Management Perspective}}},
+  author = {Dornhöfer, Mareike and Sack, Simon and Zenkert, Johannes and Fathi, Madjid},
+  date = {2020-09},
+  journaltitle = {Journal of Manufacturing and Materials Processing},
+  volume = {4},
+  number = {3},
+  pages = {89},
+  publisher = {Multidisciplinary Digital Publishing Institute},
+  issn = {2504-4494},
+  doi = {10.3390/jmmp4030089},
+  url = {https://www.mdpi.com/2504-4494/4/3/89},
+  urldate = {2026-12-06},
+  abstract = {The implementation of Industry 4.0 and smart factory concepts changes the ways of manufacturing and production and requires the combination and interaction of different technologies and systems. The need for rapid implementation is steadily increasing as customers demand individualized products which are only possible if the production unit is smart and flexible. However, an existing factory cannot be transformed easily into a smart factory, especially not during operational mode. Therefore, designers and engineers require solutions which help to simulate the aspired change beforehand, thus running realistic pre-tests without disturbing operations and production. New product lines may also be tested beforehand. Data and the deduced knowledge are key factors of the said transformation. One idea for simulation is applying artificial intelligence, in this case the method of multi-agent-systems (MAS), to simulate the inter-dependencies of different production units based on individually configured orders. Once the smart factory is running additional machine learning methods for feedback data of the different machine units may be applied for generating knowledge for improvement of processes and decision making. This paper describes the necessary interaction of manufacturing and knowledge-based solutions before showing an MAS use case implementation of a production line using Anylogic.},
+  langid = {english},
+  keywords = {cyber–physical production systems,knowledge management,multi-agent-systems,smart factory},
+  file = {C:\Users\NiklasBraun\Zotero\storage\SNRM3SBM\Dornhöfer et al. - 2020 - Simulation of Smart Factory Processes Applying Multi-Agent-Systems—A Knowledge Management Perspectiv.pdf}
+}
+
+@software{Eclipse2025Papyrus,
+  title = {Eclipse {{Papyrus}}},
+  author = {{Eclipse Papyrus Project}},
+  date = {2025},
+  url = {https://eclipse.dev/papyrus/},
+  urldate = {2026-12-18},
+  abstract = {Open-source, Eclipse-based graphical modeling tool for UML 2 and for domain-specific languages defined as UML profiles, including SysML. Papyrus-Desktop 7, released on Eclipse 2025-06, adds UML diagrams based on Sirius Desktop and properties views based on EEF.},
+  organization = {Eclipse Foundation},
+  version = {7.x (Papyrus-Desktop) with the Papyrus SysML 1.6 component},
+  keywords = {modelling,software,SysML}
+}
+
+@report{eclipsefoundationSparkplugSpecification2022,
+  type = {Specification},
+  title = {Sparkplug {{Specification}}},
+  author = {{Eclipse Foundation}},
+  date = {2022-11},
+  institution = {Eclipse Foundation},
+  url = {https://sparkplug.eclipse.org/specification/version/3.0/documents/sparkplug-specification-3.0.0.pdf},
+  urldate = {2026-12-18},
+  eid = {Version 3.0.0}
+}
+
+@article{elhelouModularSmartVision2022,
+  title = {A {{Modular Smart Vision System}} for {{Industrial Inspection}} and {{Control}} of {{Conformity}}},
+  author = {El Helou, Marwan and Benfriha, Khaled and Al-Ahmari, Abdulrahman M. and Wardle, Peter and Talhi, Esma and Loubère, Stéphane and El Zant, Chawki and Charrier, Quentin},
+  date = {2022-04-06},
+  journaltitle = {Smart and Sustainable Manufacturing Systems},
+  shortjournal = {Smart Sustain. Manuf. Syst.},
+  volume = {6},
+  number = {1},
+  pages = {177--189},
+  publisher = {ASTM International},
+  issn = {2520-6478},
+  doi = {10.1520/SSMS20220003},
+  url = {https://dx.doi.org/10.1520/SSMS20220003},
+  urldate = {2026-12-06},
+  abstract = {ABSTRACT. In manufacturing systems, there are several essential tasks to perform before and after the production process. In traditional systems, these tas},
+  langid = {english},
+  file = {C:\Users\NiklasBraun\Zotero\storage\5I2AG8DB\El Helou et al. - 2022 - A Modular Smart Vision System for Industrial Inspection and Control of Conformity.pdf}
+}
+
+@book{Fisher1925Statistical,
+  title = {Statistical {{Methods}} for {{Research Workers}}},
+  author = {Fisher, Ronald A.},
+  date = {1925},
+  publisher = {{Oliver and Boyd}},
+  location = {Edinburgh},
+  url = {https://www.yorku.ca/pclassic/Fisher/Methods/index.htm},
+  urldate = {2026-12-18},
+  abstract = {Fisher's textbook that brought significance tests to experimental researchers and proposed P = 0.05 (1 in 20) as a convenient limit for judging a result significant, the origin of the conventional alpha = 0.05.},
+  keywords = {statistics}
+}
+
+@article{fortoul-diazSmartFactoryArchitecture2023b,
+  title = {A {{Smart Factory Architecture Based}} on {{Industry}} 4.0 {{Technologies}}: {{Open-Source Software Implementation}}},
+  shorttitle = {A {{Smart Factory Architecture Based}} on {{Industry}} 4.0 {{Technologies}}},
+  author = {Fortoul-Diaz, Jesus Anselmo and Carrillo-Martinez, Luis Antonio and Centeno-Tellez, Adolfo and Cortes-Santacruz, Froylan and Olmos-Pineda, Ivan and Flores-Quintero, Roberto Rafael},
+  date = {2023},
+  journaltitle = {IEEE Access},
+  volume = {11},
+  pages = {101727--101749},
+  issn = {2169-3536},
+  doi = {10.1109/ACCESS.2023.3316116},
+  abstract = {The Smart Factory has been a concept studied during the last decade that has not been standardized yet; for this reason, the academy and industry have developed a wide variety of new architectures that describe the integration of elements for digitization and interconnection. The present research aims to introduce a new architecture proposal for migrating traditional (automation) to smart (digitization) factories, implemented through open-source software. The proposed architecture is integrated, for the first time, by the interconnection of six main elements: cyber-physical systems, edge computing, artificial intelligence, cloud computing, data analytics, and cybersecurity; the research describes in detail their definitions, sub-elements, the interconnection between elements, and the minimum requirements for implementation. The test of the proposed smart factory was done through a scale smart factory pilot testing for a pick and place process, where the assembly of wood pieces from the geometric Tangram’s puzzle was required; for this reason, the pilot testing includes a six-degree-of-freedom robot arm, a conveyor, a vision system, and a storage area. The case study conducted in this research allowed the assembly of four puzzles (fish, house, rocket, and swan) that were assembled with four different batches of pieces. The implementation allowed testing flexibility and adaptability. The final assembly reports included the status of assembly, the number of pieces assembled, the number of pieces stored, the assembly sequence, and the assembly time. Similarly, the development of the SCADA system allowed asset control as well as asset monitoring. The KPIs of the assembly process measured productivity (OTD) and time tracking (ATCT and TA) of the 16 tests, founding that the interconnection and digitization of the scale manufacturing cell were fully integrated and allowed repeatability; the proposed SF architecture represents an alternative for the small and medium automated factories to achieve interconnection and digitization, and it is ready to be tested in a more complex scenario.},
+  keywords = {Architecture,Cloud computing,Computer architecture,Industry 40,Open source software,open-source,pilot testing,Production facilities,Proposals,smart factory,Smart manufacturing},
+  file = {C:\Users\NiklasBraun\Zotero\storage\7KGCZIR4\Fortoul-Diaz et al. - 2023 - A Smart Factory Architecture Based on Industry 4.0 Technologies Open-Source Software Implementation.pdf}
+}
+
+@inproceedings{friederichRequirementsDataDrivenReliability2021,
+  title = {Requirements for {{Data-Driven Reliability Modeling}} and {{Simulation}} of {{Smart Manufacturing Systems}}},
+  booktitle = {2021 {{Winter Simulation Conference}} ({{WSC}})},
+  author = {Friederich, Jonas and Jepsen, Sune Chung and Lazarova-Molnar, Sanja and Worm, Torben},
+  date = {2021-12},
+  pages = {1--12},
+  issn = {1558-4305},
+  doi = {10.1109/WSC52266.2021.9715410},
+  url = {https://ieeexplore.ieee.org/document/9715410},
+  urldate = {2026-12-06},
+  abstract = {Planning and deploying reliable Smart Manufacturing Systems (SMSs) is of increasing interest to both scholars and practitioners. High system reliability goes hand in hand with reduced maintenance costs and enables optimized repairs and replacements. To leverage the full potential of SMSs and enable data-driven reliability assessment, data needs should be precisely defined. System integration is a key concept of the Industry 4.0 initiative and it can aid the extraction of the needed data. In this paper, we study the data requirements for a novel middleware for SMSs to enable and support data-driven reliability assessment. We present this middleware architecture and demonstrate its application through a case study, which is used to generate exemplary data that corresponds to the derived requirements. The data requirements and the middleware architecture can support researchers in developing novel data-driven reliability assessment methods, as well as assist practitioners in designing and deploying SMSs in companies.},
+  eventtitle = {2021 {{Winter Simulation Conference}} ({{WSC}})},
+  keywords = {Costs,Fourth Industrial Revolution,Maintenance engineering,Planning,Reliability,Reliability engineering,System integration},
+  file = {C:\Users\NiklasBraun\Zotero\storage\6P8U26NE\Friederich et al. - 2021 - Requirements for Data-Driven Reliability Modeling and Simulation of Smart Manufacturing Systems.pdf}
+}
+
+@article{Hanley1983Nothing,
+  title = {If {{Nothing Goes Wrong}}, {{Is Everything All Right}}?: {{Interpreting Zero Numerators}}},
+  author = {Hanley, James A. and Lippman-Hand, Abby},
+  date = {1983-04-01},
+  journaltitle = {JAMA},
+  volume = {249},
+  number = {13},
+  pages = {1743--1745},
+  publisher = {American Medical Association (AMA)},
+  issn = {0098-7484},
+  doi = {10.1001/jama.1983.03330370053031},
+  url = {https://doi.org/10.1001/jama.1983.03330370053031},
+  keywords = {statistics}
+}
+
+@article{harichaRecentTechnologicalProgress2023,
+  title = {Recent {{Technological Progress}} to {{Empower Smart Manufacturing}}: {{Review}} and {{Potential Guidelines}}},
+  shorttitle = {Recent {{Technological Progress}} to {{Empower Smart Manufacturing}}},
+  author = {Haricha, Karim and Khiat, Azeddine and Issaoui, Yassine and Bahnasse, Ayoub and Ouajji, Hassan},
+  date = {2023},
+  journaltitle = {IEEE Access},
+  volume = {11},
+  pages = {77929--77951},
+  issn = {2169-3536},
+  doi = {10.1109/ACCESS.2023.3246029},
+  url = {https://ieeexplore.ieee.org/document/10045684},
+  urldate = {2026-12-06},
+  abstract = {With growing evidence of advanced technologies-assisted smart processes, it is fundamental to comprehend whether manufacturing systems are adequate to manage flexibility and complexity to enhance the monitoring of smart factories. Smart manufacturing (SM) is evolving as a new version of traditional manufacturing, revealing the magnitude and power of smart technologies such as Artificial Intelligence (AI) and the Internet of Things (IoT). The wide applicability of these technologies is allowing important innovations across all industries. As the manufacturing industry has gained benefits, the current boosts of Smart Manufacturing are experiencing exceptional levels of interest. However, providing suitable SM systems and identifying the priority of requirements may vary according to different scenarios. To this end, this study presents a systematic survey of the current SM research trends. Furthermore, this paper aims to present a consistent and comprehensive vision of existing efforts in smart manufacturing and discussed the remaining open issues.},
+  keywords = {artificial intelligence,Artificial intelligence,Expert systems,industry 40,Internet of Things,Manufacturing,Market research,Monitoring,Smart manufacturing},
+  file = {C:\Users\NiklasBraun\Zotero\storage\F7BNAKTF\Haricha et al. - 2023 - Recent Technological Progress to Empower Smart Manufacturing Review and Potential Guidelines.pdf}
+}
+
+@article{Harris2020Array,
+  title = {Array Programming with {{NumPy}}},
+  author = {Harris, Charles R. and Millman, K. Jarrod and Van Der Walt, Stéfan J. and Gommers, Ralf and Virtanen, Pauli and Cournapeau, David and Wieser, Eric and Taylor, Julian and Berg, Sebastian and Smith, Nathaniel J. and Kern, Robert and Picus, Matti and Hoyer, Stephan and Van Kerkwijk, Marten H. and Brett, Matthew and Haldane, Allan and Del Río, Jaime Fernández and Wiebe, Mark and Peterson, Pearu and Gérard-Marchant, Pierre and Sheppard, Kevin and Reddy, Tyler and Weckesser, Warren and Abbasi, Hameer and Gohlke, Christoph and Oliphant, Travis E.},
+  date = {2020-09-16},
+  journaltitle = {Nature},
+  volume = {585},
+  number = {7825},
+  pages = {357--362},
+  publisher = {{Springer Science and Business Media LLC}},
+  issn = {0028-0836},
+  doi = {10.1038/s41586-020-2649-2},
+  url = {https://doi.org/10.1038/s41586-020-2649-2},
+  abstract = {Abstract Array programming provides a powerful, compact and expressive syntax for accessing, manipulating and operating on data in vectors, matrices and higher-dimensional arrays. NumPy is the primary array programming library for the Python language. It has an essential role in research analysis pipelines in fields as diverse as physics, chemistry, astronomy, geoscience, biology, psychology, materials science, engineering, finance and economics. For example, in astronomy, NumPy was an important part of the software stack used in the discovery of gravitational waves 1 and in the first imaging of a black hole 2 . Here we review how a few fundamental array concepts lead to a simple and powerful programming paradigm for organizing, exploring and analysing scientific data. NumPy is the foundation upon which the scientific Python ecosystem is constructed. It is so pervasive that several projects, targeting audiences with specialized needs, have developed their own NumPy-like interfaces and array objects. Owing to its central position in the ecosystem, NumPy increasingly acts as an interoperability layer between such array computation libraries and, together with its application programming interface (API), provides a flexible framework to support the next decade of scientific and industrial analysis.},
+  keywords = {software,statistics},
+  file = {C:\Users\NiklasBraun\Zotero\storage\JAYDLWYD\10.1038_s41586-020-2649-2.pdf}
+}
+
+@inproceedings{kangVerifyingFunctionalBehaviors2011,
+  title = {Verifying {{Functional Behaviors}} of {{Automotive Products}} in {{EAST-ADL2 Using UPPAAL-PORT}}},
+  booktitle = {Computer {{Safety}}, {{Reliability}}, and {{Security}}},
+  author = {Kang, Eun-Young and Schobbens, Pierre-Yves and Pettersson, Paul},
+  editor = {Flammini, Francesco and Bologna, Sandro and Vittorini, Valeria},
+  date = {2011},
+  pages = {243--256},
+  publisher = {Springer},
+  location = {Berlin, Heidelberg},
+  doi = {10.1007/978-3-642-24270-0_18},
+  abstract = {We study the use of formal modeling and verification techniques at an early stage in the development of safety-critical automotive products which are originally described in the domain specific architectural language EAST-ADL2. This architectural language only focuses on the structural definition of functional blocks. However, the behavior inside each functional block is not specified and that limits formal modeling and analysis of systems behaviors as well as efficient verification of safety properties. In this paper, we tackle this problem by proposing one modeling approach, which formally captures the behavioral execution inside each functional block and their interactions, and helps to improve the formal modeling and verification capability of EAST-ADL2: the behavior of each elementary function of EAST-ADL2 is specified in UPPAAL Timed Automata. The formal syntax and semantics are defined in order to specify the behavior model inside EAST-ADL2 and their interactions. A composition of the functional behaviors is considered a network of Timed Automata that enables us to verify behaviors of the entire system using the UPPAAL model checker. The method has been demonstrated by verifying the safety of the Brake-by-wire system design.},
+  isbn = {978-3-642-24270-0},
+  langid = {english},
+  keywords = {Automotive Product,Functional Behavior,Functional Block,Model Checker,Time Automaton},
+  file = {C:\Users\NiklasBraun\Zotero\storage\SMBEPJKT\Kang et al. - 2011 - Verifying Functional Behaviors of Automotive Products in EAST-ADL2 Using UPPAAL-PORT.pdf}
+}
+
+@article{Kruskal1952Use,
+  title = {Use of {{Ranks}} in {{One-Criterion Variance Analysis}}},
+  author = {Kruskal, William H. and Wallis, W. Allen},
+  date = {1952-12},
+  journaltitle = {Journal of the American Statistical Association},
+  volume = {47},
+  number = {260},
+  pages = {583--621},
+  publisher = {Informa UK Limited},
+  issn = {0162-1459},
+  doi = {10.1080/01621459.1952.10483441},
+  url = {https://doi.org/10.1080/01621459.1952.10483441},
+  keywords = {statistics}
+}
+
+@article{lasiIndustry402014,
+  title = {Industry 4.0},
+  author = {Lasi, Heiner and Fettke, Peter and Kemper, Hans-Georg and Feld, Thomas and Hoffmann, Michael},
+  date = {2014-08},
+  journaltitle = {Business \& Information Systems Engineering},
+  shortjournal = {Bus Inf Syst Eng},
+  volume = {6},
+  number = {4},
+  pages = {239--242},
+  issn = {1867-0202},
+  doi = {10.1007/s12599-014-0334-4},
+  url = {http://link.springer.com/10.1007/s12599-014-0334-4},
+  urldate = {2026-12-04},
+  langid = {english},
+  file = {C:\Users\NiklasBraun\Zotero\storage\VGMNR9IC\Lasi et al. - 2014 - Industry 4.0.pdf}
+}
+
+@article{Light2017Mosquitto,
+  title = {Mosquitto: Server and Client Implementation of the {{MQTT}} Protocol},
+  author = {Light, Roger A},
+  date = {2017-05-26},
+  journaltitle = {The Journal of Open Source Software},
+  volume = {2},
+  number = {13},
+  pages = {265},
+  publisher = {The Open Journal},
+  issn = {2475-9066},
+  doi = {10.21105/joss.00265},
+  url = {https://doi.org/10.21105/joss.00265},
+  keywords = {MQTT,software},
+  file = {C:\Users\NiklasBraun\Zotero\storage\IRDADDZP\10.21105_joss.00265.pdf}
+}
+
+@article{mantravadiDesignChoicesNextgeneration2022,
+  title = {Design Choices for Next-Generation {{IIoT}}-Connected {{MES}}/{{MOM}}: {{An}} Empirical Study on Smart Factories},
+  shorttitle = {Design Choices for Next-Generation {{IIoT}}-Connected {{MES}}/{{MOM}}},
+  author = {Mantravadi, Soujanya and Møller, Charles and Li, Chen and Schnyder, Reto},
+  date = {2022-02-01},
+  journaltitle = {Robotics and Computer-Integrated Manufacturing},
+  shortjournal = {Robotics and Computer-Integrated Manufacturing},
+  volume = {73},
+  pages = {102225},
+  issn = {0736-5845},
+  doi = {10.1016/j.rcim.2021.102225},
+  url = {https://www.sciencedirect.com/science/article/pii/S0736584521001071},
+  urldate = {2026-12-06},
+  abstract = {The role of enterprise information systems is becoming increasingly crucial for improving customer responsiveness in the manufacturing industry. However, manufacturers engaged in mass customization are currently facing challenges related to implementing Industrial Internet of Things (IIoT) concepts of Industry 4.0 in order to increase responsiveness. In this article, we apply the findings from a two-year design science study to establish the role of manufacturing execution systems/manufacturing operations management (MES/MOM) in an IIoT-enabled brownfield manufacturing enterprise. We also present design recommendations for developing next-generation MES/MOM as a strong core to make factories smart and responsive. First, we analyze the architectural design challenges of MES/MOM in IIoT through a selective literature review. We then present an exploratory case study in which we implement our homegrown MES/MOM data model design based on ISA 95 in Aalborg University's Smart Production Lab, which is a reconfigurable cyber-physical production system. This was achieved through the use of a custom module for the open-source Odoo ERP platform (mainly version 14). Finally, we enrich our case study with three industrial design demonstrators and combine the findings with a quality function deployment (QFD) method to determine design requirements for next-generation IIoT-connected MES/MOM. The results from our QFD analysis indicate that interoperability is the most important characteristic when designing a responsive smart factory, with the highest relative importance of 31\% of the eight characteristics we studied.},
+  keywords = {Data models,Enterprise resource planning (ERP),Industrial IoT,Industry 4.0,Information systems,Information technology,Interoperability,ISA 95,Manufacturing execution systems,System architecture,Systems analysis and design},
+  file = {C\:\\Users\\NiklasBraun\\Zotero\\storage\\GWZL6KJP\\Mantravadi et al. - 2022 - Design choices for next-generation IIoT-connected MESMOM An empirical study on smart factories.pdf;C\:\\Users\\NiklasBraun\\Zotero\\storage\\Z4PXUAJL\\S0736584521001071.html}
+}
+
+@article{mantravadiEnablingSmartFactory2022,
+  title = {Enabling the {{Smart Factory}} with {{Industrial Internet}} of {{Things-Connected MES}}/{{MOM}}},
+  author = {Mantravadi, Soujanya},
+  date = {2022},
+  series = {Ph.d.-Serien for {{Det Ingeniør}}- Og {{Naturvidenskabelige Fakultet}}, {{Aalborg Universitet}}},
+  publisher = {Aalborg Universitetsforlag},
+  doi = {10.54337/aau468604062},
+  file = {C:\Users\NiklasBraun\Zotero\storage\WFKYWGTL\Mantravadi - 2022 - Enabling the Smart Factory with Industrial Internet of Things-Connected MESMOM.pdf}
+}
+
+@software{Microsoft2022SQLServer,
+  title = {Microsoft {{SQL Server}} 2022},
+  author = {{Microsoft Corporation}},
+  date = {2022-11-16},
+  location = {Redmond, WA, United States of America},
+  url = {https://learn.microsoft.com/en-us/sql/sql-server/},
+  urldate = {2026-12-18},
+  abstract = {Microsoft's relational database management system. SQL Server 2022 (16.x) became generally available on 16 November 2022 and supports ACID transactions, T-SQL, and Always On availability groups for high availability and disaster recovery.},
+  organization = {Microsoft Corporation},
+  version = {2022 (16.x)},
+  keywords = {database,software}
+}
+
+@software{MongoDB2023MongoDB,
+  title = {{{MongoDB}}},
+  author = {{MongoDB, Inc.}},
+  date = {2023-08-15},
+  location = {New York, NY, United States of America},
+  url = {https://www.mongodb.com/docs/v7.0/},
+  urldate = {2026-12-18},
+  abstract = {Document-oriented NoSQL database that stores data as BSON documents in collections, with flexible schemas, replica sets for high availability and sharding for horizontal scaling. MongoDB 7.0.0 was released on 15 August 2023.},
+  organization = {MongoDB, Inc.},
+  version = {7.0},
+  keywords = {database,software}
+}
+
+@article{notaLeveragingGQMStrategy2022,
+  title = {Leveraging the {{GQM}}+ {{Strategy}} Approach and {{Industry}} 4.0 Technologies for Environmental Sustainability in Manufacturing},
+  author = {Nota, Giancarlo and Lazo, Alonso Toro},
+  date = {2022-09-30},
+  journaltitle = {Journal of Smart Environments and Green Computing},
+  shortjournal = {jsegc},
+  volume = {2},
+  number = {3},
+  pages = {143--162},
+  publisher = {OAE Publishing Inc.},
+  issn = {ISSN 2767-6595 (Online)},
+  doi = {10.20517/jsegc.2022.13},
+  url = {https://www.oaepublish.com/articles/jsegc.2022.13},
+  urldate = {2026-12-06},
+  abstract = {Aim: In the last years, sustainability has been identified as an enormous problem, with many facets gaining increasing attention. In this broad scenario, the availability of models for environmental sustainability constitutes a conceptual tool to guide industries towards reducing the environmental impact deriving from production. This work aims to contribute to the research on environmental sustainability in manufacturing by proposing a model that leverages the Goal Question Metrics approach and technologies of Industry 4.0.Methods: The Goal Question Metrics approach and technologies of Industry 4.0 are leveraged by proposing a model that contributes to environmental sustainability in manufacturing.Results: A model is proposed that can be used as a conceptual tool to support improvement programs in environmental sustainability.Conclusion: The application of the Goal Question Metrics+ Strategies to a case study of an automotive industry shows how the approach, combined with the implementation of Industry 4.0 technologies, contributes to the efficient use of natural resources and also reduces the emissions in the atmosphere.},
+  langid = {english},
+  file = {C:\Users\NiklasBraun\Zotero\storage\N4A5GCJJ\Nota and Lazo - 2022 - Leveraging the GQM+ Strategy approach and Industry 4.0 technologies for environmental sustainability.pdf}
+}
+
+@book{nygardReleaseItDesign2018,
+  title = {Release {{It}}!: {{Design}} and {{Deploy Production-Ready Software}}},
+  author = {Nygard, Michael T.},
+  date = {2018},
+  edition = {2},
+  publisher = {Pragmatic Bookshelf},
+  location = {Raleigh, NC, United States of America},
+  isbn = {978-1-68050-239-8}
+}
+
+@standard{objectmanagementgroupOMGSystemsModeling2026,
+  title = {{{OMG Systems Modeling Language}} ({{OMG SysML}}), {{Version}} 1.6},
+  author = {{Object Management Group}},
+  date = {2019-12},
+  number = {formal/19-11-01},
+  publisher = {Object Management Group},
+  location = {Needham, MA},
+  url = {https://www.omg.org/spec/SysML/1.6/PDF},
+  urldate = {2026-12-18},
+  abstract = {SysML is a general-purpose graphical modeling language for specifying, analyzing, designing and verifying complex systems that may include hardware, software, information, personnel, procedures and facilities. SysML v1.x is defined as a profile of UML 2, reusing a subset of UML and extending it with systems engineering constructs such as blocks, requirements, parametrics and allocations.},
+  version = {1.6},
+  keywords = {MBSE,standard,SysML},
+  file = {C:\Users\NiklasBraun\Zotero\storage\Q5MSXN4W\OMG_SysML_v1.6_formal-19-11-01.pdf}
+}
+
+@inproceedings{paladeOpenPlatformSmart2026,
+  title = {An {{Open Platform}} for {{Smart Production}}: {{IT}}/{{OT Integration}} in a {{Smart Factory}}},
+  shorttitle = {An {{Open Platform}} for {{Smart Production}}},
+  author = {Palade, Dan and Moller, Charles and Li, Chen and Mantravadi, Soujanya},
+  date = {2021},
+  pages = {707--714},
+  doi = {10.5220/0010436807070714},
+  abstract = {Digital Library},
+  eventtitle = {23rd {{International Conference}} on {{Enterprise Information Systems}}},
+  isbn = {978-989-758-509-8},
+  file = {C\:\\Users\\NiklasBraun\\Zotero\\storage\\3M44RC72\\Palade et al. - 2021 - An Open Platform for Smart Production ITOT Integration in a Smart Factory.pdf;C\:\\Users\\NiklasBraun\\Zotero\\storage\\HER8I92G\\Link.html}
+}
+
+@article{raoIntegrationMESAIV2020,
+  title = {Integration of an {{MES}} and {{AIV Using}} a {{LabVIEW Middleware Scheduler Suitable}} for {{Use}} in {{Industry}} 4.0 {{Applications}}},
+  author = {Rao, Muzaffar and Lynch, Liam and Coady, James and Toal, Daniel and Newe, Thomas},
+  date = {2020-10},
+  journaltitle = {Applied Sciences},
+  volume = {10},
+  number = {20},
+  pages = {7054},
+  publisher = {Multidisciplinary Digital Publishing Institute},
+  issn = {2076-3417},
+  doi = {10.3390/app10207054},
+  url = {https://www.mdpi.com/2076-3417/10/20/7054},
+  urldate = {2026-12-06},
+  abstract = {Industry 4.0 uses the analysis of real-time data, artificial intelligence, automation, and the interconnection of components of the production lines to improve manufacturing efficiency and quality. Manufacturing Execution Systems (MESs) and Autonomous Intelligent Vehicles (AIVs) are key elements of Industry 4.0 implementations. An MES connects, monitors, and controls data flows on the factory floor, while automation is achieved by using AIVs. The Robot Operating System (ROS) built AIVs are targeted here. To facilitate MES and AIV interactions, there is a need to integrate the MES and the AIVs to help in building an automated and interconnected manufacturing environment. This integration needs middleware, which understands both MES and AIVs. To address this issue, a LabVIEW-based scheduler is proposed here as the middleware. LabVIEW communicates with the MES through webservices and has support for ROS. The main task of the scheduler is to control the AIV based on MES requests. The scheduler developed was tested in a real factory environment using the SAP MES and a Robotnik ‘RB-1′ robot. The scheduler interface provides real-time information about the current status of the MES, AIV, and the current stage of scheduler processing. The proposed scheduler provides an efficient automated product delivery system that transports the product from process cell to process cell using the AIV, based on the production sequences defined by the MES. In addition, using the proposed scheduler, integration of an MES is possible with any low-cost ROS-built AIV.},
+  langid = {english},
+  keywords = {AIVs,industry 4.0,LabVIEW,MES,RB-1,scheduler,smart manufacturing,Turtlebot},
+  file = {C:\Users\NiklasBraun\Zotero\storage\WVAYATID\Rao et al. - 2020 - Integration of an MES and AIV Using a LabVIEW Middleware Scheduler Suitable for Use in Industry 4.0.pdf}
+}
+
+@incollection{raoMiddlewareApplicationSuitable2021,
+  title = {Middleware {{Application}}, {{Suitable}} to {{Build}} an {{Automated}} and {{Connected Smart Manufacturing Environment}}},
+  booktitle = {Middleware {{Architecture}}},
+  author = {Rao, Muzaffar and Newe, Thomas},
+  date = {2021-04-12},
+  publisher = {IntechOpen},
+  doi = {10.5772/intechopen.97397},
+  url = {https://www.intechopen.com/chapters/76226},
+  urldate = {2026-12-06},
+  abstract = {The current manufacturing transformation is represented by using different terms like; Industry 4.0, smart manufacturing, Industrial Internet of Things (IIoTs), and the Model-Based enterprise. This...},
+  isbn = {978-1-83969-408-0},
+  langid = {english},
+  file = {C:\Users\NiklasBraun\Zotero\storage\2MTFSWCW\Rao and Newe - 2021 - Middleware Application, Suitable to Build an Automated and Connected Smart Manufacturing Environment.pdf}
+}
+
+@article{Shapiro1965Analysis,
+  title = {An Analysis of Variance Test for Normality (Complete Samples)},
+  author = {Shapiro, S. S. and Wilk, M. B.},
+  date = {1965-12-01},
+  journaltitle = {Biometrika},
+  volume = {52},
+  number = {3--4},
+  pages = {591--611},
+  publisher = {Oxford University Press (OUP)},
+  issn = {0006-3444},
+  doi = {10.1093/biomet/52.3-4.591},
+  url = {https://doi.org/10.1093/biomet/52.3-4.591},
+  keywords = {statistics}
+}
+
+@article{Virtanen2020SciPy,
+  title = {{{SciPy}} 1.0: Fundamental Algorithms for Scientific Computing in {{Python}}},
+  author = {Virtanen, Pauli and Gommers, Ralf and Oliphant, Travis E. and Haberland, Matt and Reddy, Tyler and Cournapeau, David and Burovski, Evgeni and Peterson, Pearu and Weckesser, Warren and Bright, Jonathan and Van Der Walt, Stéfan J. and Brett, Matthew and Wilson, Joshua and Millman, K. Jarrod and Mayorov, Nikolay and Nelson, Andrew R. J. and Jones, Eric and Kern, Robert and Larson, Eric and Carey, C J and Polat, İlhan and Feng, Yu and Moore, Eric W. and VanderPlas, Jake and Laxalde, Denis and Perktold, Josef and Cimrman, Robert and Henriksen, Ian and Quintero, E. A. and Harris, Charles R. and Archibald, Anne M. and Ribeiro, Antônio H. and Pedregosa, Fabian and Van Mulbregt, Paul and {SciPy 1.0 Contributors} and Vijaykumar, Aditya and Bardelli, Alessandro Pietro and Rothberg, Alex and Hilboll, Andreas and Kloeckner, Andreas and Scopatz, Anthony and Lee, Antony and Rokem, Ariel and Woods, C. Nathan and Fulton, Chad and Masson, Charles and Häggström, Christian and Fitzgerald, Clark and Nicholson, David A. and Hagen, David R. and Pasechnik, Dmitrii V. and Olivetti, Emanuele and Martin, Eric and Wieser, Eric and Silva, Fabrice and Lenders, Felix and Wilhelm, Florian and Young, G. and Price, Gavin A. and Ingold, Gert-Ludwig and Allen, Gregory E. and Lee, Gregory R. and Audren, Hervé and Probst, Irvin and Dietrich, Jörg P. and Silterra, Jacob and Webber, James T and Slavič, Janko and Nothman, Joel and Buchner, Johannes and Kulick, Johannes and Schönberger, Johannes L. and De Miranda Cardoso, José Vinícius and Reimer, Joscha and Harrington, Joseph and Rodríguez, Juan Luis Cano and Nunez-Iglesias, Juan and Kuczynski, Justin and Tritz, Kevin and Thoma, Martin and Newville, Matthew and Kümmerer, Matthias and Bolingbroke, Maximilian and Tartre, Michael and Pak, Mikhail and Smith, Nathaniel J. and Nowaczyk, Nikolai and Shebanov, Nikolay and Pavlyk, Oleksandr and Brodtkorb, Per A. and Lee, Perry and McGibbon, Robert T. and Feldbauer, Roman and Lewis, Sam and Tygier, Sam and Sievert, Scott and Vigna, Sebastiano and Peterson, Stefan and More, Surhud and Pudlik, Tadeusz and Oshima, Takuya and Pingel, Thomas J. and Robitaille, Thomas P. and Spura, Thomas and Jones, Thouis R. and Cera, Tim and Leslie, Tim and Zito, Tiziano and Krauss, Tom and Upadhyay, Utkarsh and Halchenko, Yaroslav O. and Vázquez-Baeza, Yoshiki},
+  date = {2020-02-03},
+  journaltitle = {Nature Methods},
+  volume = {17},
+  number = {3},
+  pages = {261--272},
+  publisher = {{Springer Science and Business Media LLC}},
+  issn = {1548-7091},
+  doi = {10.1038/s41592-019-0686-2},
+  url = {https://doi.org/10.1038/s41592-019-0686-2},
+  abstract = {Abstract SciPy is an open-source scientific computing library for the Python programming language. Since its initial release in 2001, SciPy has become a de facto standard for leveraging scientific algorithms in Python, with over 600 unique code contributors, thousands of dependent packages, over 100,000 dependent repositories and millions of downloads per year. In this work, we provide an overview of the capabilities and development practices of SciPy 1.0 and highlight some recent technical developments.},
+  keywords = {software,statistics},
+  file = {C:\Users\NiklasBraun\Zotero\storage\949F2P6J\10.1038_s41592-019-0686-2.pdf}
+}
+
+@article{wanSoftwareDefinedIndustrialInternet2016,
+  title = {Software-{{Defined Industrial Internet}} of {{Things}} in the {{Context}} of {{Industry}} 4.0},
+  author = {Wan, Jiafu and Tang, Shenglong and Shu, Zhaogang and Li, Di and Wang, Shiyong and Imran, Muhammad and Vasilakos, Athanasios V.},
+  date = {2016-10},
+  journaltitle = {IEEE Sensors Journal},
+  volume = {16},
+  number = {20},
+  pages = {7373--7380},
+  issn = {1558-1748},
+  doi = {10.1109/JSEN.2016.2565621},
+  url = {https://ieeexplore.ieee.org/abstract/document/7467436},
+  urldate = {2026-12-04},
+  abstract = {In recent years, there have been great advances in industrial Internet of Things (IIoT) and its related domains, such as industrial wireless networks (IWNs), big data, and cloud computing. These emerging technologies will bring great opportunities for promoting industrial upgrades and even allow the introduction of the fourth industrial revolution, namely, Industry 4.0. In the context of Industry 4.0, all kinds of intelligent equipment (e.g., industrial robots) supported by wired or wireless networks are widely adopted, and both real-time and delayed signals coexist. Therefore, based on the advancement of software-defined networks technology, we propose a new concept for industrial environments by introducing software-defined IIoT in order to make the network more flexible. In this paper, we analyze the IIoT architecture, including physical layer, IWNs, industrial cloud, and smart terminals, and describe the information interaction among different devices. Then, we propose a software-defined IIoT architecture to manage physical devices and provide an interface for information exchange. Subsequently, we discuss the prominent problems and possible solutions for software-defined IIoT. Finally, we select an intelligent manufacturing environment as an assessment test bed, and implement the basic experimental analysis. This paper will open a new research direction of IIoT and accelerate the implementation of Industry 4.0.},
+  keywords = {Cloud computing,cyber-physical systems,industrial Internet of Things,industrial wireless networks,Industries,Industry 4.0,Information exchange,Manufacturing,Physical layer,Sensors,software-defined networks,Wireless networks},
+  file = {C\:\\Users\\NiklasBraun\\Zotero\\storage\\Q3DIGS4Y\\Wan et al. - 2016 - Software-Defined Industrial Internet of Things in the Context of Industry 4.0.pdf;C\:\\Users\\NiklasBraun\\Zotero\\storage\\HP4DA4FY\\7467436.html}
+}
+
+@article{Wilcoxon1945Individual,
+  title = {Individual {{Comparisons}} by {{Ranking Methods}}},
+  author = {Wilcoxon, Frank},
+  date = {1945-12},
+  journaltitle = {Biometrics Bulletin},
+  volume = {1},
+  number = {6},
+  pages = {80--83},
+  publisher = {JSTOR},
+  issn = {0099-4987},
+  doi = {10.2307/3001968},
+  url = {https://doi.org/10.2307/3001968},
+  keywords = {statistics}
+}
+
+@book{wohlinExperimentationSoftwareEngineering2024,
+  title = {Experimentation in {{Software Engineering}}},
+  author = {Wohlin, Claes and Runeson, Per and Höst, Martin and Ohlsson, Magnus C. and Regnell, Björn and Wesslén, Anders},
+  date = {2024},
+  edition = {2},
+  publisher = {Springer},
+  location = {Berlin, Heidelberg},
+  doi = {10.1007/978-3-662-69306-3},
+  isbn = {978-3-662-69306-3}
+}
+
+@article{zwolinskaPersonalizationMESSystem2020,
+  title = {Personalization of the {{MES System}} to the {{Needs}} of {{Highly Variable Production}}},
+  author = {Zwolińska, Bożena and Tubis, Agnieszka Anna and Chamier-Gliszczyński, Norbert and Kostrzewski, Mariusz},
+  date = {2020-11},
+  journaltitle = {Sensors},
+  volume = {20},
+  number = {22},
+  pages = {6484},
+  publisher = {Multidisciplinary Digital Publishing Institute},
+  issn = {1424-8220},
+  doi = {10.3390/s20226484},
+  url = {https://www.mdpi.com/1424-8220/20/22/6484},
+  urldate = {2026-12-06},
+  abstract = {The new generation Manufacturing Executions System (MES) is considered as one of the most important solutions supporting the idea of Industry 4.0. This is confirmed by research conducted among companies interested in the implementation of the Industry 4.0 concept, as well as the publications of researchers who study this issue. However, if MES software is a link that connects the world of machines and business systems, it must take into account the specifics of the supported production systems. This is especially true in case of production systems with a high level of automation, which are characterised by flexibility and agility at the operational level. Therefore, personalization of the MES software is proposed for this class of production systems. The aim of the article is to present the MES system personalization method for a selected production system. The proposed approach uses the rules of Bayesian inference and the area of customisation is the technological structure of production, taking into account the required flexibility of the processes. As part of the developed approach, the variability index was proposed as a parameter evaluating the effectiveness of the production system. Then, the results of evaluation of the current system effectiveness by use of this index are presented. The authors also present the assumptions for the developed MES personalization algorithm. The algorithm uses the rules of Bayesian inference, which enable multiple adjustments of the model to the existing environmental conditions without the need to formulate a new description of reality. The application of the presented solution in a real facility allowed for determining production areas which are the determinants of system instability. The implementation of the developed algorithm enabled control of the generated variability in real time. The proposed approach to personalization of MES software for a selected class of production systems is the main novelty of the presented research and contributes to the development of the described area of research.},
+  langid = {english},
+  keywords = {Industry 4.0,Logistics 4.0,MES system,performance indicators,process variability,smart factory},
+  file = {C:\Users\NiklasBraun\Zotero\storage\QVNBK4QM\Zwolińska et al. - 2020 - Personalization of the MES System to the Needs of Highly Variable Production.pdf}
+}

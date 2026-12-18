@@ -1,0 +1,37 @@
+\documentclass[../../main]{subfiles}
+
+\begin{document}
+
+\subsubsection{Production \& Logistics Management System}
+
+\textbf{Scope:} the business layer around the line --- what to produce, from what stock, and where the finished product goes.
+
+\begin{table*}[t]
+\centering
+\caption{Production \& Logistics Management System.}
+\label{tab:sys-business}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.5cm} X >{\raggedright\arraybackslash}p{4.0cm}@{}}
+\toprule
+\textbf{Subsystem} & \textbf{Responsibility} & \textbf{24/7 / Deployability} \\
+\midrule
+Order \& Scheduling
+  & Creates and verifies production orders and schedules production runs
+  & Business-time; circuit-breakered \\
+\addlinespace
+Recipe Management
+  & Maintains recipe definitions and target parameters used by dosing, mixing, baking and inspection
+  & Business-time \\
+\addlinespace
+Warehouse \& Inventory
+  & Ingredient stock, reservations and finished-goods inventory
+  & Business-time \\
+\addlinespace
+Transport \& Shipment
+  & Assigns vehicles/slots and delivers finished pallets to the delivery warehouse
+  & Business-time \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\end{document}

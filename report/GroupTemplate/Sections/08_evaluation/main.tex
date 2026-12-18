@@ -1,0 +1,137 @@
+\documentclass[../../main]{subfiles}  
+
+\begin{document}  
+% Empirical evaluation
+% Section \ref{sec:design} introduces the design of the experiment to evaluate the system. 
+% Section \ref{sec:measurements} identifies the measurements in the system for the experiment.
+% Section \ref{sec:pilot_test} describes the pilot test used to compute the number of replication in the actual evaluation. 
+% Section \ref{sec:analysis} presents the analysis of the results from the experiment.
+
+This section evaluates the availability of the running prototype empirically, following the experiment process of ~\citeauthor{wohlinExperimentationSoftwareEngineering2024}
+~\cite{wohlinExperimentationSoftwareEngineering2024}, and gives the measured side of RQ1 and RQ2.
+\subsection{Experiment Design}
+\label{sec:eval_design}
+The evaluation has two parts. The first part is a controlled experiment: we choose which controller fails and how,
+keep everything else fixed and repeat each setting 15 times, so that its results can be tested statistically. The
+independent variables are the kind of failure and the failed controller. A \emph{crash}, in which the process exits, is
+applied to each of the 15 controllers (the 14 stations and Band Transport). A \emph{freeze}, in which the container is
+paused so that its process lives but sends nothing, is applied to THM-BAKE, to THM-BAKE and FIN-WRAP together (such that the whole
+band halts), and to BAT-MIX, THM-COOL, and THM-EXIT together (such that only upstream sections halt). This gives 18 treatments of 15
+runs, resulting in 270 total runs. Docker restarts a crashed container by itself; a frozen one is restarted by the platform's container supervisor at
+the monitor's request (\autoref{sec:formal_refinement}). Fixed in every run are: the 5~s heartbeat and MQTT keep-alive (a
+node is declared dead after 7.5~s), the restart request after 5~s without a new birth certificate, real-time simulation
+(\texttt{SIM\_SPEED}=1), no random failures (\texttt{FAULT\_RATE}=0), batches of 24 cakes, and 48 pans in
+the loop with 48 in reserve. The dependent variables are the metrics of \autoref{tab:metrics}. From QAS-1 and RQ2 we test, separately for a crash and a freeze, at the conventional $\alpha = 0.05$~\cite{Fisher1925Statistical,wohlinExperimentationSoftwareEngineering2024}:
+\begin{itemize}
+    \item $\mathbf{H_{det}}$ (THM-REQ-72): $H_0$: the median detection time is at least 15~s; $H_1$: it is below 15~s.
+    \item $\mathbf{H_{rec}}$ (THM-REQ-73): $H_0$: the median recovery time is at least 60~s; $H_1$: it is below 60~s.
+    \item $\mathbf{H_{loc}}$ (RQ2): $H_0$: the production outage does not depend on which controller fails; $H_1$: it does.
+\end{itemize}
+Since a requirement holds for every stop, each bound is also checked in every run. A run fails if detection exceeds 15~s,
+recovery 60~s, or a pan is lost.
+
+The second part is a single 2~h run in which controllers fail at random.
+Being one run, it is checked against the 99.5\,\% of QAS-2 (THM-REQ-71) rather than tested statistically like the first part. Every failure rate of the
+fault catalogue is doubled (\texttt{FAULT\_RATE}=2), so 2~h stand for 4~h of operation, and a simulated crew repairs each
+ticket after a random delay of 20-–60~s (compressed, like the machine times). Both parts ran on one Windows~11 host with Docker Desktop~\cite{Docker2026Docker}: 16 factory
+containers, Mosquitto~\cite{Light2017Mosquitto}, SQL Server, MongoDB, the dashboard, and the supervisor.
+
+\subsection{Measurements}
+\label{sec:eval_measurements}
+A runner drives every run through the dashboard's API. It waits until all
+controllers are online and no error is open, counts the pans, injects the fault and polls the monitor's event log every
+100~ms. It then waits for the line to settle, counts the pans again and waits for the next pallet. The runner never
+touches the failed container. \autoref{tab:metrics} defines the metrics we measure in the fault-injection runs.
+
+\begin{table}[t]
+\caption{Metrics of the fault-injection runs.}
+\label{tab:metrics}
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}lXl@{}}
+\toprule
+Metric & From the fault until \ldots & Bound \\
+\midrule
+\texttt{detect\_s} & the monitor records the death certificate & 15~s \\
+\texttt{recover\_s} & the controller's new birth certificate & 60~s \\
+\texttt{outage\_s} & the next pallet is shipped & -- \\
+\texttt{pans\_lost} & pans before the fault minus after recovery & 0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\texttt{outage\_s} must be read against the rhythm of the line. A pallet of 24 cakes leaves every 25~s, and each run starts
+right after the previous one saw a pallet ship. An outage of 25~s therefore means the next pallet left on time, and only
+the time beyond 25~s constitutes a production loss. The pallet counter is published with the 5~s heartbeat, so \texttt{outage\_s} has
+a resolution of 5~s. 
+
+The long run has no injected fault to time from, so the runner checks the line once a second.
+Container availability is the share of these seconds in which a controller was online, and since QAS-2 asks it of every controller, we report the worst controller as well as the mean. Line availability is the share of seconds in which a pallet had left within the last 75~s, so that one late pallet does not count as a stop.
+
+\subsection{Preliminary runs}
+\label{sec:eval_pilot}
+The complete experiment was run twice before, on 3\textsuperscript{rd} and 25\textsuperscript{th} Nov., with similar crash results
+(mean detection 0.33~s, recovery under 0.9~s). Since nothing in the design then restarted a frozen controller, those runs ended each freeze by unpausing the container after detection, therefore they measured freeze detection, but not recovery. The supervision model showed that without a restart THM-REQ-73 is not met for a freeze (Section VII-D), so the supervisor restart was added and the runner now leaves a frozen container alone. The 2 h run of 25\textsuperscript{th} Nov., made before this change, shows its effect. The worst controller reached only 98.75 \%, because frozen controllers waited for the crew. The results below are from the run of Dec. 9\textsuperscript{th}.
+
+\subsection{Results}
+\label{sec:eval_results}
+All 270 runs passed and no pan was lost. \autoref{tab:results} gives medians and worst cases. The times are not
+normally distributed (Shapiro--Wilk ~\cite{Shapiro1965Analysis}, $p < 0.001$), because crash times fall on the runner's 100~ms polling steps, and freeze
+times cluster by the phase of the keep-alive. We therefore use medians and non-parametric tests, computed with SciPy~\cite{Virtanen2020SciPy} and NumPy~\cite{Harris2020Array} by \href{https://github.com/cocsmin/ASAAT_group5/blob/master/src/docs/experiments-stats.py}{\nolinkurl{src/docs/experiments-stats.py}}: the one-sided Wilcoxon signed-rank test~\cite{Wilcoxon1945Individual}, the Kruskal--Wallis test~\cite{Kruskal1952Use} and, for the absence of violations, the rule of three~\cite{Hanley1983Nothing}.
+
+\begin{table}[t]
+\caption{Fault-injection results, median (max) in seconds. An outage of 25~s means no delay.}
+\label{tab:results}
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}Xrlll@{}}
+\toprule
+Treatment & $n$ & \texttt{detect\_s} & \texttt{recover\_s} & \texttt{outage\_s} \\
+\midrule
+Crash (15 controllers) & 225 & 0.32 (0.44) & 0.85 (1.70) & 24.9 (84.9) \\
+Freeze, baking & 15 & 7.58 (7.70) & 13.96 (14.10) & 29.9 (39.9) \\
+Freeze, whole band halted & 15 & 7.14 (7.63) & 14.18 (15.30) & 39.8 (39.9) \\
+Freeze, upstream halted & 15 & 6.22 (6.61) & 15.13 (15.33) & 24.8 (24.9) \\
+\midrule
+Bound & & 15 & 60 & -- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\emph{Detection and recovery.} No run came near a bound. At worst 7.70~s of 15~s and 15.33~s of 60~s. With no violation in 225 crash and 45 freeze runs, the
+probability that a run violates a bound is below 1.3\,\% and 6.7\,\% respectively, at 95\,\% confidence (rule of three~\cite{Hanley1983Nothing}). The medians
+lie far below the bounds, so the one-sided Wilcoxon signed-rank~\cite{Wilcoxon1945Individual} test rejects $H_0$ of $\mathbf{H_{det}}$ and
+$\mathbf{H_{rec}}$ ($p < 10^{-8}$ in all four cases). All values also lie inside the bounds the
+model checker proved (detection within 8~s, a frozen controller back within 44~s, \autoref{tab:models}), which in turn
+validates the supervision model against the running system. Crash and freeze times do not overlap. Every crash was
+detected within 0.44~s, every freeze only after 6~s, when the keep-alive ran out. Its recovery of about 14~s is made of
+fixed waits (7.5~s keep-alive, 5~s before the restart request, about 2~s restart).
+
+\emph{Cost of a failure.} After a crash the next pallet left on time in 186 of 225 runs. The controller is back within 2~s
+and the cakes downstream keep the end of the line supplied. The location still matters (Kruskal--Wallis~\cite{Kruskal1952Use}, $H = 71.3$,
+$df = 14$, $p < 10^{-8}$), so $H_0$ of $\mathbf{H_{loc}}$ is rejected, but the effect sits at a few places: a crash of the
+palletising station delays its own pallet by 5~s in every run, and five runs of the warehouse and dosing stations were 15
+to 60~s late, all in the first 21 minutes. The cause could not be determined during our evaluation. For a freeze the cost follows how much of the band
+stops ($H = 33.2$, $df = 2$, $p < 10^{-7}$): none when only upstream sections halt, 5~s for the baking station, and 15~s,
+about the recovery time, when the whole band halts.
+
+\emph{Availability under random failures.} A first 2~h run was discarded. The line shipped nothing for two hours while the controllers were available 99.996\,\% of the time. The palletising controller had hung with its connection open during the warm-up, and after its restart the monitor never released its band section. The monitor was fixed, a test added, and the run repeated. In the repeated run (17 random crashes, one hang) the controllers were available
+99.996\,\% of the time on average and 99.958\,\% at worst (FIN-WASH), above the 99.5~\% requirement of THM-REQ-71. The longest
+outage of a controller was 2.0~s. The line shipped 99.79\,\% of the time, at a rate of 3264 cakes per hour, and no pan was lost. The
+throughput is below the 3600 cakes per hour the band allows mainly because stations discard cakes and batches themselves, not because
+of outages. In the first hour, when the line never stopped, it shipped 3288 cakes.
+
+\emph{Answers to the research questions.} For RQ1, the architecture detects a crash within 0.5~s through the broker's
+death certificate and a freeze within 8~s through the keep-alive, and brings the controller back with all its pans within
+16~s, well inside the 15~s and 60~s bounds. Freezes, not crashes, set the margin. For RQ2, a single failure usually costs
+no production time: in 186 of 225 crashes the next pallet left on time, because the band downstream keeps the end of
+the line supplied. The cost grows with how much of the band a failure halts, up to 15~s for a freeze, and under 2~h of
+random failures the line shipped 99.79\,\% of the time. RQ3 was answered in \autoref{sec:formal_refinement}.
+
+\emph{Threats to validity.} The machines are simulated and their times compressed, so outage times describe this
+simulation, while detection and recovery depend only on the software, broker and Docker. Everything ran on one host
+without network faults, and the broker, monitor, supervisor and databases were not failed. The scenarios ran in a fixed order, so the
+early long outages may be a time effect rather than a location effect. \texttt{outage\_s} sees only the first pallet,
+not the gap an upstream stop leaves later. The failure rates are chosen, not measured, and one 2~h run at doubled rates
+is a single sample of what QAS-2 states as a monthly figure.
+
+\end{document}
+

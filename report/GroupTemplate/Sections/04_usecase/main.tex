@@ -1,0 +1,85 @@
+\emph{The line.} The factory produces a single product, a vanilla sponge cake, on
+a line meant to run continuously, with six systems dividing the work. Production
+and Logistics Management releases the orders and keeps the recipes, the ingredient
+stock and the shipments while Batter Preparation doses the ingredients, mixes them
+and holds a human inspection gate. Thermal Processing deposits the approved batter
+into pans, bakes them in a three-zone tunnel, measures each cake as it leaves the
+tunnel and cools it. Finishing and Packaging then depans, inspects, wraps, cartons
+and palletises the cakes and washes the pans for reuse. Band Transport moves the pans between the stations on five independently drivable sections, each of which it halts or restarts on command, and Line Monitoring and Health observes the other five systems.  \autoref{fig:line} shows the line in flow order.
+\begin{figure*}[t]
+\centering
+\resizebox{2\columnwidth}{!}{
+    \begin{tikzpicture}[font=\scriptsize,
+      st/.style={draw,rounded corners=1pt,minimum height=5mm,inner xsep=2pt},
+      node distance=1.5mm]
+    \node[st] (a1) {PLM-WH};
+    \foreach \p/\n/\l in {a1/a2/BAT-DOSE, a2/a3/BAT-MIX, a3/a4/BAT-INSP,
+        a4/a5/THM-DEP, a5/a6/THM-BAKE, a6/a7/THM-EXIT, a7/a8/THM-COOL,
+        a8/a9/FIN-DPN, a9/a10/FIN-QUA, a10/a11/FIN-WRAP, a11/a12/FIN-PAL,
+        a12/a13/FIN-WASH, a13/a14/PLM-SHIP}
+      \node[st,right=of \p] (\n) {\l};
+    \foreach \i in {1,...,13}{\pgfmathtruncatemacro\j{\i+1}
+      \draw[->] (a\i) -- (a\j);}
+    \draw[->,dashed] (a13.south) -- ++(0,-3mm) -| node[pos=0.25,below=-0.5pt,font=\scriptsize\itshape] {clean pans} (a5.south);
+    \foreach \f/\t/\s in {a5/a5/S1, a6/a6/S2, a7/a8/S3, a9/a10/S4, a11/a12/S5}
+      \draw[|-|] (\f.north west) ++(0,4mm) -- node[above]{\s} ($(\t.north east)+(0,4mm)$);
+    \node[st,above=14mm of a7] (br) {MQTT broker (Sparkplug B)};
+    \node[st,left=of br] (mon) {MON};
+    \node[st,right=of br] (db) {SQL Server, MongoDB};
+    \draw (mon) -- (br); \draw (br) -- (db);
+    \end{tikzpicture}
+}
+\caption{The line in flow order, the five band sections, and the broker every controller talks through.}
+\label{fig:line}
+\end{figure*}
+
+\emph{Main flow.} A production order starts the cycle. Production and Logistics
+Management reserves the ingredients and confirms them to Batter Preparation once
+they have been withdrawn (UC1), after which Batter Preparation doses each
+ingredient to its target weight, mixes the batch and presents it to the inspector,
+who either approves it or sends it back to be mixed again (UC3, UC4). An approved
+batter is handed to Thermal Processing, which deposits it into 24 pans at one pan
+per second (UC5, UC6). The pans pass through the three baking zones, each cake is
+measured as it leaves the tunnel and diverted if its core temperature is outside
+the tolerance (UC9), and the cakes are cooled until they are safe to pack (UC10).
+Finishing and Packaging takes the cooled cakes out of their pans, checks them for
+weight, appearance and metal residues, wraps them, packs them into cases and builds
+a pallet (UC11 to UC16), while the empty pans are washed and returned to the pool,
+so that the same pans circulate for the whole run (UC12). A completed pallet is
+reported back to Production and Logistics Management, which schedules the shipment.
+Throughout, every station reports its health and its events to Line Monitoring and
+Health, which keeps the event log and opens tickets for Maintenance (UC2).
+
+\emph{Alternative flow: a station stops during a batch.} The flow above assumes
+every station is running. The case we are concerned with is a station controller
+that stops working mid-batch, either because its process ends or because it stops
+responding to the line (FC27, FC28).
+
+The inspection station of Batter Preparation shows what this costs. The inspector has approved a batch and the station is about to hand it to
+depositing when the controller stops. The batch now exists while no station owns it, since Batter Preparation can no longer pass it on and depositing is
+not yet expecting it. Approved batter
+has a limited working life, and a batch that has waited beyond it must be discarded
+rather than baked, because its age can no longer be established from the product
+itself. Depositing therefore discards a batter whose wait since approval has passed
+25~s (FC7). Dosing writes off a batch whose result never returns after 120~s
+and starts a replacement.
+
+The stop also propagates along the line. Band Transport halts the section owned by
+the failed station together with every section upstream of it, so the pans already
+in motion stop where they are instead of arriving at a station that cannot receive
+them, while the sections downstream finish what they hold. When the controller
+returns it reloads its saved queue from the database and announces itself to the
+monitor, which then releases the halted sections.
+
+\emph{What the use case requires of the architecture.} Three properties have to
+hold if a batch is to survive a stopped station. The line has to recognise that a
+station has stopped without a person watching it, and it has to return that station
+together with whatever it was holding, so that no pan and no batch is lost
+unnoticed. It has to do both quickly enough that the product still in the line is
+worth finishing, since batter that waits beyond its limit is discarded and a pan
+that was inside the tunnel when the baking station restarts is baked from the first
+zone again and may then fail the check at the tunnel exit.
+Section~\ref{sec:qas} states these three properties as a measurable quality
+attribute scenario.
+
+The full set of use cases and the 28 failure cases, each with the system or the Maintenance Department that resolves it, are given in Appendix~\ref{app:use_failure_cases}.

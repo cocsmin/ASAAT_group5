@@ -1,1 +1,209 @@
-\input{conference_101719.tex}
+\documentclass[conference,a4paper]{IEEEtran}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+%\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{multirow}
+\usepackage{rotating}
+\usepackage{mdframed}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=black,filecolor=black,citecolor=black}
+
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc}
+\usepackage{makecell}
+\usepackage{tcolorbox}
+\usepackage{amsthm}
+\usepackage[english]{babel}
+\usepackage{pifont} 
+\usepackage{tabularx}
+\usepackage{xltabular}
+\usepackage{booktabs}
+\usepackage{subfiles}
+\usepackage[acronym]{glossaries}
+\usepackage[style=ieee, backend=biber]{biblatex}
+\usepackage{csquotes}
+\usepackage[capitalize]{cleveref}
+
+
+
+\usepackage{listings}
+\lstset
+{ 
+    basicstyle=\footnotesize,
+    numbers=left,
+    stepnumber=1,
+    xleftmargin=5.0ex,
+}
+
+%SCJ
+\usepackage{subcaption}
+\usepackage{array, multirow}
+\usepackage{enumitem}
+
+\captionsetup[table]{labelsep=newline,textfont=sc,justification=centering}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}p{2.6cm}}
+\newcolumntype{C}{>{\raggedright\arraybackslash}X}
+
+
+\glsdisablehyper
+\makeglossaries
+\input{glossary}
+
+\input{commands}
+
+\addbibresource{references.biblatex}
+
+    
+\begin{document}
+      
+\title{Towards Availability Assurance in Industry 4.0 Factory-Floor Software Systems\\
+}
+
+\author{
+    \IEEEauthorblockN{
+        Niklas Braun,
+        Elena Morales Gil,
+        Cosmin-Daniel Secrier,
+        Alexandra-Valentina Racz,
+        Aleksander Szumiński,
+    }
+    \IEEEauthorblockA{
+        University of Southern Denmark, SDU Software Engineering, Odense, Denmark \\
+        Email: \textnormal{\{nbrau23,elmor26,cosec26,alrac26,alszu26\}}@student.sdu.dk
+    }
+}
+
+\maketitle
+\IEEEpubidadjcol
+\begin{abstract}
+%%%%%%%%%%%%%%%%%% Max 970 signs without space %%%%%%%%%%%%%%%%%%
+% Intro
+Continuous production lines depend on distributed control software, and a
+single stopped controller can halt the line.
+% Gap - follows the gap stated at the end of Section III
+In smart-factory architectures availability is a side effect of the chosen
+technology rather than a requirement designed, verified and measured.
+% Aim - the three clauses are RQ1, RQ2 and RQ3 of Section II
+We ask whether one container per station on Sparkplug~B detects a stopped
+controller within 15~s and restores it within 60~s, what a failure costs the
+line and where, and whether model checking finds defects that testing misses.
+% Method
+We specify a cake factory in SysML~1.6 and in five UPPAAL timed-automata models
+(59 queries), implement it in Go on 16 containers, and evaluate it in 270
+fault-injection runs and a two-hour random-failure run.
+% Results - the figures are the medians of Table VII, so the abstract and the table agree. 
+% model checker
+A crashed container is detected in 0.32~s and back in 0.85~s, and a frozen one in
+6 to 8~s and 14 to 15~s, both inside the bounds. At doubled fault rates every container stayed above the 99.5\,\% availability target, the worst at 99.96\,\%.
+Refilling the line takes 25~s, longer than any recovery, so the restart dominates what a failure costs the line. UPPAAL model checking found timing and restart defects the fault-injection runs did not; all have been fixed.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Availability, fault tolerance, formal verification, Industry 4.0,
+Internet of Things, software architecture.
+\end{IEEEkeywords}
+
+\printglossaries
+
+\section{Introduction and Motivation}
+\label{sec:introduction}
+\subfile{Sections/01_introduction/main}
+
+
+
+\section{Problem, Research Questions, and Approach}
+\label{sec:problem}
+\subfile{Sections/02_problem/main}
+
+\section{Related work}
+\label{sec:related_work}
+\subfile{Sections/03_related/main}
+
+\section{Use Case}
+\label{sec:use_case}
+\subfile{Sections/04_usecase/main}
+
+\section{Quality Attribute Scenario}
+\label{sec:qas}
+\subfile{Sections/05_qa_scenario/main}
+
+\section{Design and Analysis Modelling}
+\label{sec:design_and_analysis_modelling}
+\subfile{Sections/06_design_analysis_modelling/main}
+
+\section{Formal Specification, Analysis, and Refinement Including V\&V}
+\label{sec:formal_v_and_v}
+\subfile{Sections/07_formal_specification/main}
+
+\section{Evaluation}
+\label{sec:evaluation}
+\subfile{Sections/08_evaluation/main}
+
+\section{Conclusion}
+\label{sec:conclusion}
+\subfile{Sections/09_conclusion/main}
+
+\vspace{12pt}
+ 
+\newpage
+\section*{Contributions}
+Please find in the table below a non-exhaustive list of the main contributions per group-member. 
+\newline
+
+\begin{tabular}{l|p{0.6\linewidth}}
+\textbf{Name} & \textbf{Contribution}\\
+Niklas & FIN-Subsystem:  IBDs, BDDs, Requirement Diagrams \& State Machines (Papyrus)\\
+Niklas & \cref{sec:related_work,sec:design_and_analysis_modelling}\\
+Niklas & Use-Cases \& Failure-Cases Specifications incl. UML Activity Diagrams\\
+Niklas & Papyrus SysML Project Owner \& Maintainer\\
+Niklas & \LaTeX-Editor \& Citations Management\\
+Cosmin & BAT-Subsystem: IBDs, BDDs, Requirement Diagrams \& State Machines (Papyrus)\\
+Cosmin & Abstract, \cref{sec:use_case,sec:qas}\\
+Cosmin & Systems \& Subsystems Breakdown (with Alexandra)\\
+Cosmin & Initial Repository Setup\\
+Alexandra & PLM-Subsystem: IBDs, BDDs, Requirement Diagrams \& State Machines (Papyrus) \\
+Alexandra & Systems \& Subsystems Breakdown (with Cosmin)\\
+Alexandra & \cref{sec:introduction,sec:evaluation,sec:conclusion} \\
+Elena & THM-Subsystem: IBDs, BDDs, Requirement Diagrams \& State Machines (Papyrus)\\
+Elena & Failure-Cases Specification incl. UML Activity Diagrams\\
+Elena & Feature Model Project Owner \& Maintainer\\
+Elena & Implementation of the prototype in Go\\
+Elena & Fault-injection experiment and UPPAAL models\\
+Elena & \cref{sec:problem,sec:formal_v_and_v}\\
+\end{tabular}
+
+
+\section*{Declaration on the Use of Artificial Intelligence}
+AI has been used extensively on different parts of the project, for various purposes. The authors accept full ownership and responsibility of the produced artifacts and results. The following details how AI was used during this project.
+
+\subsection*{Research, Specification, and Sparring}
+Scite.ai, Perplexity, ChatGPT, and Claude were used for research, academic and otherwise. Papers and sources were inspected manually before inclusion in the research library and paper. The listed tools were further used during research to extract key findings and discussion points for the purpose of \autoref{sec:related_work}. Various common LLMs were used as sparring partners for technology and decision research and to draft the proposed system and help in its specifications.
+
+\subsection*{Drawing and Modeling}
+LLMs were employed to assist in drawing the PlantUML diagrams featured in the Use-Cases, and in creating the Papyrus SysML and UPPAAL models. All drawings and models have been cleaned up and revised by the authors. Generation took place based on exhaustive prior specification of the authors; where applicable, the LLMs suggested edits with regards to the consistency of the (sub)systems and their interactions.
+
+\subsection*{Development}
+Based on the author's specifications, diagrams, and models, Claude Code was employed to generate the actual system used for our experiment in its entirety. 
+
+\subsection*{Writing and Editing}
+Common LLMs were used to aid in writing sections of the report based on the author's reviewed literature, system specification, drawings, and models, and the results gathered in the experiment. All sections were reviewed by the authors for consistency and accuracy of information. 
+
+Furthermore, LLMs have been used in language-editing, reviewing, consistency analysis, and rephrasing of this paper without touching the statements therein. This has been done in combination with the \LaTeX edits mentioned below for the purpose of convenience and consistency.
+
+Finally, LLMs were employed to aid with \LaTeX syntax and semantics, as well as with warning and error resolution. 
+
+\printbibliography 
+
+
+\appendices
+\subfile{Appendices/new-appendix}
+
+
+
+\end{document}

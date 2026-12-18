@@ -1,0 +1,37 @@
+\documentclass[../../main]{subfiles}
+
+\begin{document}
+
+\subsubsection{Thermal Processing System}
+
+\textbf{Scope:} all process equipment that acts on the product while it rides the band --- depositing, heating, cooling, and the doneness check at tunnel exit. It owns the process, not the motion underneath it.
+
+\begin{table*}[t]
+\centering
+\caption{Thermal Processing System.}
+\label{tab:sys-thermal}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.5cm} X >{\raggedright\arraybackslash}p{4.0cm}@{}}
+\toprule
+\textbf{Subsystem} & \textbf{Responsibility} & \textbf{24/7 / Deployability} \\
+\midrule
+Depositing Control
+  & Decides whether a pan is present and releases or withholds batter accordingly
+  & 24/7; deployable with the line paused at entry only \\
+\addlinespace
+Baking Zone Control
+  & Real-time temperature control of each heating zone, including the local control loop
+  & 24/7 critical; must not stop while product is inside \\
+\addlinespace
+Cooling Control
+  & Controls the cooling sprays and monitors cake temperature through the cooling zone
+  & 24/7 critical; sprays can fail independently of band motion \\
+\addlinespace
+Tunnel-Exit Inspection
+  & 100\% heat-camera doneness check on exit; owns its own diverter and the refuse path
+  & 24/7; product-safety critical \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\end{document}

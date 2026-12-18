@@ -1,0 +1,48 @@
+\begin{xltabular}{\linewidth}{@{}LX@{}}
+\caption{UC5 \& UC6 -- Deposit Batter Into Pan}
+\label{tab:uc5_uc6} \\
+\toprule
+\textbf{Actors:} & Depositing Controller, Pan-Presence Photoeye, Weight-Checker, Transport/Conveyor System \\
+\midrule
+\textbf{Description:} & The process of depositing a fixed amount of batter into a baking pan on the conveyor. \\
+\midrule
+\textbf{Preconditions:} & 
+\begin{usecaseitemize}
+    \item Batter has been handed off from mixer, and
+    \item a pan is present on the conveyor at the depositing point.
+\end{usecaseitemize}
+\\
+\midrule
+\textbf{Postconditions:} &
+\begin{usecaseitemize}
+    \item Only correctly filled pans continue toward baking, and
+    \item incorrectly filled pans are diverted and the pan is recycled for washing.
+\end{usecaseitemize}
+\\
+\midrule
+\textbf{Normal Flow:} & 
+\ucimage{\linewidth}{Appendices/Use-Cases/Resources/UC5_UC6-Standard.pdf}
+\\
+\midrule
+\textbf{Alternative Flows:} & None. \\
+\midrule
+\textbf{Exceptions:} & None. \\
+\midrule
+\textbf{Includes:} & None. \\
+\midrule
+\textbf{Priority:} & Normal. \\
+\midrule
+\textbf{Frequency of Use:} & \gls{wdt}. \\
+\midrule
+\textbf{Business Rules:} & 
+\begin{usecaseitemize}
+    \item Weight falls within specific legal standards for average quantity in the European Union. 
+\end{usecaseitemize}
+\\
+\midrule
+\textbf{Special Requirements:} & Weight-Checker's scale must be calibrated. \\
+\midrule
+\textbf{Notes and Issues:} & None. \\
+\bottomrule
+\end{xltabular}
+ 

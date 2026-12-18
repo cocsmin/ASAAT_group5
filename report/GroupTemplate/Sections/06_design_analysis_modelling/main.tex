@@ -1,0 +1,92 @@
+\documentclass[../../main]{subfiles}
+
+\begin{document}
+
+\subsection{Architecture and design decisions}
+\label{sec:design_decisions}
+The factory has six systems: Production and Logistics Management (PLM), Batter Preparation (BAT), Thermal Processing (THM), Finishing and Packaging (FIN), Band Transport (BT) and Line Monitoring and Health (MON). PLM, BAT, THM and FIN are split into 14 stations. Every station, BT and MON runs in its own container, 16 in all, talking only through one MQTT broker~\cite{banksMQTTVersion502019} using Sparkplug~B~\cite{eclipsefoundationSparkplugSpecification2022}; SQL Server~\cite{Microsoft2022SQLServer} holds relational data, MongoDB~\cite{MongoDB2023MongoDB} one document per pan or cake, and all services are written in Go. The design thus combines publish--subscribe, independently deployable services, a shared repository of pan documents and client--server access to the databases. Four decisions shape availability.
+
+\emph{D1: Sparkplug~B on MQTT.} The broker decouples senders from receivers, ensuring that a station that is down never blocks one that sends to it. Sparkplug~B adds a failure detector where each node registers a \emph{death certificate} as its MQTT Last Will, which the broker publishes when the node disappears, and announces itself with a \emph{birth certificate}; with Kafka or RabbitMQ it would have to be built. Handoffs use QoS~1 over persistent sessions, so the broker keeps them for a receiver that is down.
+
+\emph{D2: One container per station.} The station is the smallest unit that fails, restarts and is deployed alone with a visible effect on the line. A crashed cooling station does not stop the baking tunnel (THM-REQ-74), whereas one container per system would turn a station fault into a system fault.
+
+\emph{D3: Document first, message second.} A station stores a pan's document before it sends the handoff signal, and each station also scans for documents handed to it. This ensures that a restarted station rebuilds its work and a lost message costs only time.
+
+\emph{D4: The platform restarts, the monitor decides.} Docker restarts a container whose process ends. A frozen process does not end, so MON asks the platform to restart it and decides which band sections stop.
+
+\subsection{Tactics and patterns}
+\label{sec:design_tactics}
+\autoref{tab:tactics} maps the availability tactics of \citeauthor{bass2021software}~\cite{bass2021software} onto the design. Three arguments carry it.
+
+\emph{Detection needs two detectors.} A \emph{crash} ends the process, and the broker publishes the death certificate at once. A \emph{freeze} silences the process, and the broker publishes it after missing the keep-alive pings for 7.5~s. A \emph{hang} stops the controller while its MQTT client still answers the pings, therefore only the heartbeat to MON stops. The keep-alive alone would miss a hang; the heartbeat alone would need up to 15~s for a crash; MON therefore joins both.
+
+\emph{Recovery depends on the fault, then rolls back.} Docker restarts a crashed process. A frozen process never exits. As such, MON asks the platform to restart a node still dead 5~s after its death certificate and calls Maintenance only after 45~s without a birth certificate. A hang gives no death certificate; when the node falls silent, MON asks for the restart and opens a Maintenance ticket in the same step. A restarted node reloads its saved state and documents, and resynchronises through its birth certificate, the repeated state signals and the queued handoffs.
+
+\emph{Damage is contained.} The band section of a dead or silent station and all sections upstream halt, while downstream sections finish what they hold. A \emph{circuit breaker}~\cite{nygardReleaseItDesign2018} lets PLM answer ``staged'' while the warehouse is silent, so BAT goes on with the ingredients it has (BAT-NFR-03); an \emph{outbox} keeps every event until the broker has acknowledged it (THM-REQ-77); \emph{idempotent receivers} drop duplicate handoffs; and container resource limits act as \emph{bulkheads}~\cite{nygardReleaseItDesign2018}.
+
+\begin{table*}[t]
+\caption{Availability tactics~\cite{bass2021software} in the design: realisation, the response measure served, and the cost.}
+\label{tab:tactics}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.95cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{3.8cm}@{}}
+\toprule
+Tactic (group) & Realisation & Serves & Cost \\
+\midrule
+Ping/echo (detect) & MQTT keep-alive of 5~s; death certificate at once after a crash, 7.5~s after a freeze &
+  detection within 15~s (THM-REQ-72) & a shorter keep-alive declares slow nodes dead \\
+Heartbeat (detect) & \emph{Machine status} every $T_\mathrm{hb}=5$~s; MON marks a node silent after 14~s, checked every 1~s &
+  finds a hang (FC28) & 0.2 messages/s per node \\
+Monitor (detect) & MON joins certificates and heartbeats per node (\autoref{fig:stm}) &
+  one place for halts, restarts, tickets & single point of failure: no new batch without MON \\
+Escalating restart (reintroduce) & Docker; platform restart when dead for 5~s or silent; Maintenance ticket when silent or 45~s after death &
+  back within 60~s (THM-REQ-73) & freeze recovery depends on the platform \\
+Rollback (recover) & snapshot every 3~s, saved queues, pan and cake documents reloaded at start &
+  no pan lost & up to 3~s of counters lost; document scan every 5~s \\
+State resynchronisation (reintroduce) & birth certificate; state signals repeated each heartbeat; queued QoS~1 handoffs &
+  current state within one heartbeat & duplicates must be dropped \\
+Graceful degradation (recover) & section and all upstream sections halt; released when the owner is back &
+  loss limited to station and upstream & upstream idle for outage and refill \\
+Exception handling, retry (recover) & database timeout 3~s; circuit breaker; BAT asks again after 20~s, PLM resends
+  orders after 40~s & a slow dependency never stops a station & interacting timers (\autoref{sec:formal_v_and_v}) \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Trade-offs}
+\label{sec:design_tradeoffs}
+\emph{Isolation costs resources}: 16 containers instead of 6, and 10 more signals. \emph{Detection speed is traded against false alarms and load}: halving the 5~s periods would halve the detection of a freeze and a hang, but double the supervision traffic and declare a briefly paused node dead, thus halting its sections for nothing; at 5~s both bounds stay inside 15~s.
+\emph{Consistency is traded for availability}: delivery is at least once with deduplication, since MQTT's exactly-once level adds a round trip and still cannot tell whether a crashed receiver had processed a message. \emph{Single points of failure are accepted}: nodes reconnect after a broker restart, and without MON the line finishes what it holds but starts no batch. 
+\emph{Security is out of scope}: the anonymous broker would accept a forged death certificate.
+
+\subsection{Architecture model: structure and behaviour}
+\label{sec:design_model}
+The design is modelled in SysML~1.6 with Papyrus as one model per system, composed by the \emph{Cake Factory} block (\autoref{fig:ibd} in Appendix~\ref{app:diagrams}). Following the analysis level of EAST-ADL~\cite{kangVerifyingFunctionalBehaviors2011}, each system is decomposed into analysis functions and functional devices, such as MON-AF-07 (\emph{Container Supervision}). The model has 104 blocks, connected through ports in IBDs. 213 requirements and 111 test cases are linked by 369 satisfy, 212 verify, 188 refine and 81 derive relations; THM-REQ-72 (detection) and THM-REQ-73 (recovery), for example, derive from THM-REQ-71 (99.5\,\%) and are satisfied by \emph{Health Reporting} and \emph{Recovery Coordination}. 
+The feature model has one alternative and one or-group, both in THM. For the cooling-failure response (THM-FEAT-16) we select the cooling buffer over discarding, so a cooling fault costs time rather than product (cakes are discarded only after 30~min); of the event reporting (THM-FEAT-25) all three levels are selected, as MON opens tickets on errors, warnings report degraded operation and log events record waits and diverted pans.
+
+Behaviour is modelled in 17 state machines with 99 states and 187 transitions. \emph{MON SM1} (\autoref{fig:stm}) realises the monitor and the escalation: a death certificate leads to \emph{Dead}, which asks for a restart after 5~s and escalates after 45~s, a missing heartbeat to \emph{Silent}, and every way back to \emph{Online} passes a birth certificate or a heartbeat, which releases the sections. In \emph{BT SM1} a \emph{Halted} section halts every section before it, and BAT's mixing starts in \emph{Restoring}, which takes up the saved batches (rollback).
+
+\subsection{Formal reasoning about the design}
+\label{sec:formal_reasoning}
+Before model checking, we derive the bounds the design promises from its constants. Let a fault occur at $t=0$; heartbeat and keep-alive $T_\mathrm{hb}=K=5$~s; watchdog limit $W=3T_\mathrm{hb}-\tau=14$~s with a check every $\tau=1$~s; supervisor delay $R=5$~s; restart $d\le30$~s (estimated); boot $b\le1$~s. Detection $D$ and the time $B$ until the birth certificate are, in seconds:
+\begin{center}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & crash & freeze & hang \\
+\midrule
+$D$ & $0$ & $\lceil1.5K\rceil=8$ & $W+\tau=15$ \\
+$B$ & $d+b=31$ & $8+R+d+b=44$ & $W+\tau+d+b=46$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+All lie within 15~s (THM-REQ-72) and 60~s (THM-REQ-73). A node also returns at most $R+d+b=36$~s after its death certificate, before MON escalates at 45~s.
+
+\emph{Availability.} THM-REQ-71 allows 0.5\,\% of a 30-day month, 12960~s. With at most 46~s per stop, it holds for any controller that stops at most $\lfloor12960/46\rfloor=281$ times a month: the requirement becomes a bound on the failure rate, which the design does not control.
+
+\emph{Containment.} With sections $S_1,\dots,S_5$ numbered from upstream and $h_i$ true when $S_i$ is commanded to halt, BT halts $S_i$ exactly when $h_i\lor\exists j>i\colon h_j$. A stop of the owner of $S_k$ halts $S_1,\dots,S_k$ and nothing downstream, and since $h_k$ is reset only when the owner is back, no section runs while its owner is down.
+
+\emph{No pan lost.} A handed-over document is taken up when its signal arrives, or at the next scan (every $P=5$~s) once older than $G=3$~s: within $G+P=8$~s, signal or not.
+
+These derivations assume one fault at a time and may miss an interleaving, so each bound is checked for every interleaving in \autoref{sec:formal_v_and_v}.
+
+\end{document}

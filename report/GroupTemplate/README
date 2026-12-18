@@ -1,0 +1,8 @@
+Despite our upload of this LaTeX source to the GitHub repository and our attachment to the ItsLearning submission, we cannot guarantee its compilation in every given environment. We did not work with LaTeX in the Git Repository, and did not use the CI pipeline's compilation path. 
+
+We used the following technology stack for the report:
+- Overleaf Community Edition Version 6.3.4, using a locally-built custom docker image based on rigon/docker-sharelatex-full, tag 6.3.4-shell-escape,
+- TeX Engine: TeX Live 2026 using pdflatex Version pdfTeX 3.141592653-2.6-1.40.29 (They really used pi in their version number...), and
+- Zotero 10.0.11 with Better BibTeX Version 9.0.81 to generate the references.biblatex file. 
+
+Compilation in this environment succeeded with 0 Errors, 2 Warnings (caption.sty warning about unknown document class; BibTeX subsystem warnings about junk characters) and 15 info items, all about underfull hboxes.

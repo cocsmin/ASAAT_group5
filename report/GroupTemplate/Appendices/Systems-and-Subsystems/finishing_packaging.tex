@@ -1,0 +1,37 @@
+\documentclass[../../main]{subfiles}
+
+\begin{document}
+
+\subsubsection{Finishing \& Packaging System}
+
+\textbf{Scope:} everything after the cake leaves the cooling zone, plus the pan's return loop.
+
+\begin{table*}[t]
+\centering
+\caption{Finishing \& Packaging System.}
+\label{tab:sys-finishing}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.5cm} X >{\raggedright\arraybackslash}p{4.0cm}@{}}
+\toprule
+\textbf{Subsystem} & \textbf{Responsibility} & \textbf{24/7 / Deployability} \\
+\midrule
+Depanning
+  & Separates cake from pan and routes each onto its own path
+  & Short stalls tolerable behind section independence \\
+\addlinespace
+Quality Inspection
+  & Appearance, weight and metal-contamination checks; owns its reject diverter
+  & Product-safety critical \\
+\addlinespace
+Wrapping \& Cartoning
+  & Wraps inspected cakes, packs and seals cases, verifies case weight
+  & Short stalls tolerable \\
+\addlinespace
+Pan Washing \& Supply
+  & Washes empty pans, verifies them, holds the clean-pan pool and supplies pans back to band entry
+  & Pool buffers short outages \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\end{document}

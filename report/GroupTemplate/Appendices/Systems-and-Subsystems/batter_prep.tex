@@ -1,0 +1,29 @@
+\documentclass[../../main]{subfiles}
+
+\begin{document}
+
+\subsubsection{Batter Preparation System}
+
+\textbf{Scope:} everything from ingredient intake to finished batter handed off at the depositing point.
+
+\begin{table*}[t]
+\centering
+\caption{Batter Preparation System.}
+\label{tab:sys-batter}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.5cm} X >{\raggedright\arraybackslash}p{4.0cm}@{}}
+\toprule
+\textbf{Subsystem} & \textbf{Responsibility} & \textbf{24/7 / Deployability} \\
+\midrule
+Ingredient Intake \& Dosing
+  & Receives ingredients from the warehouse, dispenses and weighs them against recipe targets
+  & Not 24/7-critical; independently deployable \\
+\addlinespace
+Mixing Control
+  & Runs the mixing cycle for the recipe-defined duration and signals batter ready
+  & Not 24/7-critical; independently deployable \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\end{document}

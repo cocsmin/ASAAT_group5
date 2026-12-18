@@ -1,0 +1,24 @@
+\documentclass[../../main]{subfiles}
+
+\begin{document}
+\emph{Summary.} We designed an availability-focused architecture for a continuous cake production line, verified
+its timing with UPPAAL, and evaluated a Go prototype with fault injection. Every kind of stop was detected and
+recovered well inside the required bounds, no pan was lost, every controller stayed above the 99.5\,\% of QAS-2, and
+a single failure rarely cost production time, because the sectioned band lets the stations downstream keep working
+(RQ1, RQ2). For RQ3, the model checker found three defects the fault-injection runs missed (\autoref{sec:formal_refinement}):
+a batter that could be baked after dosing had given it up, a frozen controller that was never restarted, and a hung
+one detected 1~s too late. The long run in turn found a defect on a path the models had left out. Formal verification
+therefore finds defects that testing misses, but only within what is modelled, and the two methods complement each other.
+
+\emph{Discussion.} The keep-alive period is a sensitivity point. It sets the detection time of a freeze and most of
+its 14~s recovery, so a shorter period would recover faster at the cost of more broker traffic. Recovering a freeze
+relies on a container supervisor outside the factory systems, a platform function like a liveness probe. Without it,
+a freeze falls back to the 45~s escalation to Maintenance. The supervisor, the broker and the monitor are single
+points of failure that the evaluation did not test.
+
+\emph{Future work.} The evaluation can be extended in several ways. Repeating the long run, or running it longer,
+would give the monthly availability a confidence interval. A random scenario order would show whether the few long
+outages after warehouse and dosing crashes depend on the location or on the time of the run. Failing the broker,
+monitor, supervisor and databases, and deploying over several hosts with network faults, would test the parts this
+evaluation kept fixed. The approach can be extended by composing the five models, so that two failures at once are checked.
+\end{document}

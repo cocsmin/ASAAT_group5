@@ -1,0 +1,146 @@
+
+\documentclass[../main]{subfiles}
+\begin{document}
+\onecolumn
+
+\section{Requirements and their verification}
+\label{app:requirements}
+\autoref{tab:reqverif} lists the requirements this paper relies on: the availability requirements of Thermal
+Processing, which apply to every controller, and the nine timing requirements derived from the timing constraints
+(\autoref{sec:formal_v_and_v}). All 213 requirements and their traceability are in the \href{https://github.com/cocsmin/ASAAT_group5/tree/master/Model}{SysML model of the repository}.
+
+\begin{table*}[ht]
+\caption{Requirements used in this paper, how each is verified, and the result. Queries are UPPAAL queries of the
+named model; ``scenario'' is a fault-injection scenario of the prototype.}
+\label{tab:reqverif}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l>{\hsize=.8\hsize}X>{\hsize=1.25\hsize}X>{\hsize=.95\hsize}X@{}}
+\toprule
+ID & Requirement & Verified by & Result \\
+\midrule
+THM-REQ-71 & Every controller is available at least 99.5\,\% of a month (proposed value) &
+  Analysis (\autoref{sec:formal_reasoning}): at most 46~s per stop; 2~h run at doubled failure rates &
+  Holds for up to 281 stops a month; measured worst 99.958\,\% (one run) \\
+THM-REQ-72, TIM-02 & A stopped controller is detected within 15~s &
+  Supervision: \texttt{A[] (Node.Down \&\& MON.Watching) imply t <= DEADAFTER};
+  \texttt{A[] (Node.Hung \&\& MON.Watching) imply t <= DETECT}; 270 runs &
+  Satisfied: 8~s after a crash or freeze, 15~s after a hang; measured at most 7.70~s \\
+THM-REQ-73, TIM-03 & Back in normal operation within 60~s (we measure from the fault); escalation after 45~s &
+  Supervision: \texttt{A[] (Env.Faulted \&\& !Node.Online) imply t <= RESTORE};
+  \texttt{Node.Down --> Node.Online}; \texttt{A[] not MON.Escalated}; 270 runs &
+  Satisfied: 44~s after a freeze, 46~s after a hang, never escalated; measured at most 15.33~s.
+  Violated before the supervisor restart (a freeze was never recovered) \\
+THM-REQ-74 & Zone temperature control is never interrupted while product is in the tunnel &
+  Design: one container per station (\autoref{sec:design_and_analysis_modelling}) & Not model-checked or measured \\
+THM-REQ-76, -78, TIM-08 & After a band halt, upstream stations stop taking pans within 1~s &
+  Band: \texttt{A[] forall (i : id\_t) Section(i).Pass imply Section(i).x <= HOP} & Satisfied: 1~s per section \\
+THM-REQ-77 & Every discard has an event, published within 5~s &
+  Event outbox; scenario: events reach MON after a restart & No event lost; the 5~s not measured \\
+BAT-NFR-03 & BAT continues from reserved ingredients while PLM is not responding &
+  PLM--warehouse: \texttt{A[] Bat.Waiting imply age <= 18} (answer ``confirmed'' or ``staged'');
+  \texttt{Bat.Waiting --> Bat.Ready}; scenario FC2 &
+  Satisfied \\
+TIM-01 & Every node sends a heartbeat every 5~s & Constant of the code and the models; unit test of the timing relations & Holds by construction \\
+TIM-04 & Batter that waited 25~s for depositing is discarded &
+  Batter: \texttt{A[] Dep.Took imply h <= T\_batter} &
+  Satisfied after refinement; counter-example before: deposited 108~s after approval \\
+TIM-05 & A batch not back after 120~s is discarded &
+  Batter: \texttt{A[] Dep.Took imply g <= LOST} &
+  Satisfied after refinement; counter-example before: deposited 126~s after the batch started \\
+TIM-06 & A handed-over document is taken up within 8~s &
+  Handover: \texttt{A[] (stored \&\& !adopted) imply a <= GRACE + RECONCILE} & Satisfied, also when the message is lost \\
+TIM-07 & A database call never blocks a station for more than 3~s & Timeout in the code & Not model-checked \\
+TIM-09 & BAT's ingredient request is answered within 18~s, before its 20~s retry &
+  PLM--warehouse: \texttt{A[] Bat.Waiting imply age <= 18} & Satisfied \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+
+
+
+\section{Diagrams of the design model}
+\label{app:diagrams}
+\autoref{fig:ibd} and \autoref{fig:stm} are two diagrams of the Papyrus model that
+\autoref{sec:design_and_analysis_modelling} refers to. The remaining diagrams are in the Papyrus SysML project under
+\href{https://github.com/cocsmin/ASAAT_group5/tree/master/Model/PapyrusProject}{Model/PapyrusProject}, and the FeatureIDE
+feature model is under \href{https://github.com/cocsmin/ASAAT_group5/tree/master/Model/FeatureModel}{Model/FeatureModel}.
+
+\section{Use Cases and Failure Cases}
+\label{app:use_failure_cases}
+
+\subsection{Use Cases}
+The fully specified Use Cases may be found in the following document in the git repo under \href{https://github.com/cocsmin/ASAAT_group5/blob/master/Model/Use-Cases.pdf}{Model/Use-Cases.pdf}.
+
+\subsection{Failure Cases}
+A brief overview of the Failure Cases is given in \autoref{tab:failurecases}. The fully specified Failure Cases may be found at \href{https://github.com/cocsmin/ASAAT_group5/blob/master/Model/Failure-Cases.pdf}{Model/Failure-Cases.pdf}. 
+
+% Second page of the appendix: the IBD, then the STM figure and the failure-case table side by side.
+% Not floats, so they sit at the top of the page instead of being spread out on a float page.
+\newpage
+\noindent
+\begin{minipage}{\textwidth}
+\centering
+\captionsetup{type=figure}
+\includegraphics[width=\textwidth]{Sections/06_design_analysis_modelling/figures/Cake_Factory_IBD.pdf}
+\caption{System-level IBD of the Papyrus model. The connectors carry the signals between the systems; the supervision
+signals between MON and every system (events, heartbeat, repair confirmed) and MON's section command to BT are not drawn.}
+\label{fig:ibd}
+\end{minipage}
+
+\vspace{2\floatsep}
+\noindent
+\begin{minipage}[t]{0.485\textwidth}
+\vspace{0pt}
+\centering
+\captionsetup{type=figure}
+\includegraphics[angle=-90,width=\linewidth,totalheight=12.4cm,keepaspectratio]{Sections/06_design_analysis_modelling/figures/MON_Node_Watchdog_STM.pdf}
+\caption{MON SM1 Node Watchdog, the state machine MON runs for every node. ``Birth'' and ``death certificate''
+are the node's Sparkplug messages.}
+\label{fig:stm}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+\vspace{0pt}
+\captionsetup{type=table}
+\caption{Failure cases and who resolves them (S: the system, M: Maintenance).}
+\label{tab:failurecases}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}lXcl@{}}
+\toprule
+FC & Failure & By & System \\
+\midrule
+FC1 & Warehouse: not enough ingredients & S & PLM \\
+FC2 & Warehouse system not responding & S & PLM \\
+FC3 & Dosing: too little of an ingredient & S & BAT \\
+FC4 & Dosing: too much of an ingredient & S & BAT \\
+FC5 & Dosing fails several times in a row & M & BAT \\
+FC6 & Mixer breaks & M & BAT \\
+FC7 & Batter waits too long for depositing & S & BAT, THM \\
+FC8 & Depositing: no pan & S & THM \\
+FC9 & Depositing: wrong fill weight & S & THM \\
+FC10 & Depositing: wrong fill weight repeatedly & M & THM \\
+FC11 & Baking zone temperature wrong & M & THM \\
+FC12 & Tunnel exit: cake under- or overcooked & S & THM \\
+FC13 & Tunnel exit: heat camera broken & M & THM \\
+FC14 & Cooling: cake still too hot & S & THM \\
+FC15 & Cooling stops working & M & THM \\
+FC16 & Cooling buffer: cooling is fixed & S & THM \\
+FC17 & Cooling buffer: cake waited too long & S & THM \\
+FC18 & Cooling buffer full & M & THM \\
+FC19 & Band section stops & M & BT \\
+FC20 & Band: wrong speed & S, M & BT \\
+FC21 & Depanning: cake stuck or broken & S & FIN \\
+FC22 & Depanning machine breaks & M & FIN \\
+FC23 & Washing station breaks & M & FIN \\
+FC24 & Inspection: defect, weight or metal & S & FIN \\
+FC25 & Wrapping station breaks & M & FIN \\
+FC26 & Cartoning: wrong case weight & S & FIN \\
+FC27 & A controller (container) crashes & S & all \\
+FC28 & Any machine stops responding (here: a controller freezes or hangs) & M & all \\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+
+\twocolumn
+
+\end{document}

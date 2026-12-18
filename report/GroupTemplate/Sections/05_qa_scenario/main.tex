@@ -1,0 +1,82 @@
+\documentclass[../../main]{subfiles}
+
+\begin{document}
+
+\emph{From use case to scenario.} \citeauthor{bass2021software}~\cite{bass2021software}
+distinguish a concrete scenario, which describes one situation in one system from a
+general one, which states the same requirement so it can be designed for and measured.
+Section~\ref{sec:use_case} gave us the concrete case and we generalise it into two
+scenarios. The first concerns a single
+failure, since the use case turns on how quickly one stopped controller is recognised and returned, while the second concerns the line left running on its own, since a factory meant to run continuously is judged by how much of the time
+it is available rather than by one incident.
+
+% If we end up needing a third QAS, the obvious candidate is the monitor itself
+% stopping, since it is the one container nothing else watches. Left out for now
+% because we never measured it separately.
+
+\begin{table}[ht]
+\caption{QAS-1, a station controller stops during production.}
+\label{tab:qas1}
+\begin{tabularx}{\columnwidth}{LC}
+\toprule
+Source of stimulus & Internal to the system: the controller's own process, or the platform it runs on. \\
+\midrule
+Stimulus & A station controller stops. Either its process ends, or the process survives while the controller stops responding to the line. \\
+\midrule
+Artifact & The station's controller and the handoff it is taking part in. \\
+\midrule
+Environment & Normal production, with the line running an order and at most one station failed at a time. \\
+\midrule
+Response & The monitor records the station as unavailable and halts the band section it owns together with the sections upstream of it. The controller is restarted, reloads the work it was holding and announces itself to the monitor, after which the halted sections are released. The monitor opens a ticket for the Maintenance Department for a controller that stopped answering while its process ran on, and for one that is not back within 45~s. \\
+\midrule
+Response measure & Detected within 15~s. Back in normal operation within 60~s. No pan and no batch lost without an entry in the event log. A controller that stops answering becomes a Maintenance ticket at once, and a controller that is not back within 45~s. \\
+\bottomrule
+\end{tabularx}
+
+\vspace{\floatsep}
+
+\caption{QAS-2, the line runs unattended under the expected failure rates.}
+\label{tab:qas2}
+\begin{tabularx}{\columnwidth}{LC}
+\toprule
+Source of stimulus & Internal to the system: controllers failing independently at the rates expected of them. \\
+\midrule
+Stimulus & Controllers stop and are repaired repeatedly over a long period, with no operator watching the line. \\
+\midrule
+Artifact & All 16 controllers of the factory. \\
+\midrule
+Environment & Continuous production, with failures arriving at the rates taken from the component catalogue, no manual intervention, and the container platform restarting a container that cannot restart itself. \\
+\midrule
+Response & Each failure is handled as in QAS-1, and the line keeps shipping pallets between failures. \\
+\midrule
+Response measure & Each controller is available for at least 99.5\,\% of the time per month, which allows about 216 minutes of downtime. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textit{Where the numbers come from.}
+Both bounds in QAS-1 are arbitrarily defined. Their values of 15~s and 60~s, alongside the 99.5\,\% availability figure of QAS-2 (THM-REQ-71), are given in the
+requirements document for Thermal Processing (Appendix~\ref{app:requirements}). Detection within 15~s (THM-REQ-72) is three heartbeat intervals at $T_\mathrm{hb} = 5$~s, which leaves room for a heartbeat lost in transit without a working controller being taken for a stopped one. For the return to normal operation within 60~s (THM-REQ-73), we chose a short
+recovery bound to keep line downtime low. Every value the mechanism uses comes from one Go
+package and a unit test checks the relations between them, so a change to one
+constant that would break a requirement fails the build instead of passing
+unnoticed. Section~\ref{sec:design_and_analysis_modelling} gives the mechanism itself.
+
+\emph{What the scenarios leave out.} The Response row of each scenario (\autoref{tab:qas1} and \autoref{tab:qas2}) says what the line does, rather than how.
+QAS-1 (\autoref{tab:qas1}) says that a stopped controller is recognised and returned, while the heartbeat
+that recognises it and the restart that returns it are design decisions, presented as
+such in \autoref{sec:design_and_analysis_modelling}. The measures therefore still
+apply if we replace the mechanism.
+
+\emph{Measuring the response.} QAS-2 states its measure per month
+(\autoref{tab:qas2}); however, a month cannot be observed in a run of a few hours.
+Section~\ref{sec:evaluation} describes how both scenarios are measured and
+reports QAS-2 from a two-hour run at doubled failure rates. We state the measure in QAS-2 per
+controller rather than as an average, because a line is held up by whichever
+station is down and an average across 16 controllers can stay comfortable while
+one station is the reason the line keeps stopping. Neither reading is the whole
+picture, since a line can stand still while every controller is available. A halted band
+section, a refill after an outage or a fault inside a station stops production
+without any container being down.
+
+\end{document}

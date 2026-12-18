@@ -1,0 +1,53 @@
+\begin{xltabular}{\linewidth}{@{}LX@{}}
+\caption{UC2 -- Verify Machine Operational Status}
+\label{tab:uc2} \\
+\toprule
+\textbf{Actors:} & Machine Health Monitor, Maintenance Department \\
+\midrule
+\textbf{Description:} & Monitoring health of operations of the production line. \\
+\midrule
+\textbf{Preconditions:} & None. \\
+\midrule
+\textbf{Postconditions:} & 
+The system may find itself in any of the following, but not multiple, postconditions:
+\begin{usecaseitemize}
+   \item Production proceeds as normal,
+   \item production proceeds at a reduced speed, or
+   \item production is halted for fault-correction or maintenance.
+\end{usecaseitemize} \\
+\midrule
+\textbf{Normal Flow:} &
+\ucimage{0.4\linewidth}{Appendices/Use-Cases/Resources/UC2-Standard.pdf} \\
+\midrule
+\textbf{Alternative Flows:} & 
+\emph{Warning emitted to message bus:}
+ 
+\ucimage{0.9\linewidth}{Appendices/Use-Cases/Resources/UC2-Warning.pdf}
+\\
+&
+ 
+\emph{Error emitted to message bus:}
+ 
+\ucimage{\linewidth}{Appendices/Use-Cases/Resources/UC2-Error.pdf}
+\\
+\midrule
+\textbf{Exceptions:} & None. \\
+\midrule
+\textbf{Includes:} & None. \\
+\midrule
+\textbf{Priority:} & Critical. \\
+\midrule
+\textbf{Frequency of Use:} & Continuously. \\
+\midrule
+\textbf{Business Rules:} & 
+\begin{usecaseitemize}
+    \item Production may not run without the Monitor operating.
+\end{usecaseitemize}
+\\
+\midrule
+\textbf{Special Requirements:} & None. \\
+\midrule
+\textbf{Notes and Issues:} & None. \\
+\bottomrule
+\end{xltabular}
+ 

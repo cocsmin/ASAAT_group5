@@ -1,0 +1,95 @@
+@startuml
+' Cake Factory (Industry 4.0) - Systems and Subsystems
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam Linetype ortho
+skinparam nodesep 12
+skinparam ranksep 30
+
+skinparam rectangle {
+  BorderColor #7A9CC6
+  BackgroundColor #FFFFFF
+  FontColor #1A1A1A
+  FontSize 11
+  roundCorner 6
+}
+
+skinparam frame {
+  BorderColor #2C5D8F
+  BackgroundColor #EFF5FC
+  FontColor #14385E
+  FontStyle bold
+  FontSize 12
+}
+
+skinparam card {
+  BorderColor #2C5D8F
+  BackgroundColor #2C5D8F
+  FontColor #FFFFFF
+  FontStyle bold
+  FontSize 14
+}
+
+card "Industry 4.0 Production Domain — Cake Factory" as ROOT
+
+frame "1. Batter Preparation System" as S1 {
+  rectangle "Ingredient Intake\n& Dosing" as S1A
+  rectangle "Mixing Control" as S1B
+  S1A -[hidden]- S1B
+}
+
+frame "2. Thermal Processing System" as S2 {
+  rectangle "Depositing Control" as S2A
+  rectangle "Baking Zone Control" as S2B
+  rectangle "Cooling Control" as S2C
+  rectangle "Tunnel-Exit\nInspection" as S2D
+  S2A -[hidden]- S2B
+  S2B -[hidden]- S2C
+  S2C -[hidden]- S2D
+}
+
+frame "3. Finishing & Packaging System" as S3 {
+  rectangle "Depanning" as S3A
+  rectangle "Quality Inspection" as S3B
+  rectangle "Wrapping &\nCartoning" as S3C
+  rectangle "Pan Washing\n& Supply" as S3D
+  S3A -[hidden]- S3B
+  S3B -[hidden]- S3C
+  S3C -[hidden]- S3D
+}
+
+frame "4. Band Transport System" as S4 {
+  rectangle "Section Coordination\n& Interlocks" as S4A
+  rectangle "Section Drive\nSupervision" as S4B
+  rectangle "Pan Spacing &\nPosition Tracking" as S4C
+  S4A -[hidden]- S4B
+  S4B -[hidden]- S4C
+}
+
+frame "5. Line Monitoring & Health System" as S5 {
+  rectangle "Health Detection\n& Alerting" as S5A
+  rectangle "Traceability &\nEvent Logging" as S5B
+  rectangle "Maintenance\nManagement" as S5C
+  S5A -[hidden]- S5B
+  S5B -[hidden]- S5C
+}
+
+frame "6. Production & Logistics Management System" as S6 {
+  rectangle "Order & Scheduling" as S6A
+  rectangle "Recipe Management" as S6B
+  rectangle "Warehouse\n& Inventory" as S6C
+  rectangle "Transport\n& Shipment" as S6D
+  S6A -[hidden]- S6B
+  S6B -[hidden]- S6C
+  S6C -[hidden]- S6D
+}
+
+ROOT --> S1
+ROOT --> S2
+ROOT --> S3
+ROOT --> S4
+ROOT --> S5
+ROOT --> S6
+
+@enduml

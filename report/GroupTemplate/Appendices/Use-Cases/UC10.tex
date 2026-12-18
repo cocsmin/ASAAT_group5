@@ -1,0 +1,52 @@
+\begin{xltabular}{\linewidth}{@{}LX@{}}
+\caption{UC10 -- Cooling of Cakes}
+\label{tab:uc10} \\
+\toprule
+\textbf{Actors:} & Cooling Zone, Temperature Sensor, Transport/Conveyor System, Health Monitor \\
+\midrule
+\textbf{Description:} & The process of cooling the cakes to a specified internal temperature, thus stopping the baking process. \\
+\midrule
+\textbf{Preconditions:} & 
+\begin{usecaseitemize}
+    \item A cake has reached the cooling tunnel.
+\end{usecaseitemize}
+\\
+\midrule
+\textbf{Postconditions:} & 
+The system may find itself in any of the following, but not multiple, postconditions:
+\begin{usecaseitemize}
+    \item Cake reached safe internal temperature for depanning, or
+    \item cake is moved to waiting zone awaiting further processing.
+\end{usecaseitemize}
+\\
+\midrule
+\textbf{Normal Flow:} & 
+\ucimage{0.85\linewidth}{Appendices/Use-Cases/Resources/UC10-Standard.pdf}
+\\
+\midrule
+\textbf{Alternative Flows:} & 
+\emph{Multiple warm cakes have piled up in the waiting zone:}
+
+\ucimage{\linewidth}{Appendices/Use-Cases/Resources/UC10-Multiple_Warm_Cakes.pdf}
+\\
+\midrule
+\textbf{Exceptions:} & None. \\
+\midrule
+\textbf{Includes:} & None. \\
+\midrule
+\textbf{Priority:} & Normal. \\
+\midrule
+\textbf{Frequency of Use:} & Continuous. \\
+\midrule
+\textbf{Business Rules:} & 
+\begin{usecaseitemize}
+    \item Cakes may only be packaged at room temperature.
+\end{usecaseitemize}
+\\
+\midrule
+\textbf{Special Requirements:} & None. \\
+\midrule
+\textbf{Notes and Issues:} & None. \\
+\bottomrule
+\end{xltabular}
+ 

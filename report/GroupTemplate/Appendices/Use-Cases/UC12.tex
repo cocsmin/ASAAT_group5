@@ -1,0 +1,55 @@
+\begin{xltabular}{\linewidth}{@{}LX@{}}
+\caption{UC12 -- Washing and Recirculating Pans}
+\label{tab:uc12} \\
+\toprule
+\textbf{Actors:} & Washing Station Controller, Transport/Conveyor System, Health Monitor, Maintenance Department \\
+\midrule
+\textbf{Description:} & The process of cleaning and drying the pans to be recycled into production. \\
+\midrule
+\textbf{Preconditions:} & 
+\begin{usecaseitemize}
+    \item An empty pan has arrived at the Washing Station.
+\end{usecaseitemize}
+\\
+\midrule
+\textbf{Postconditions:} &
+\begin{usecaseitemize}
+    \item The pan has been fully cleaned and dried, and
+    \item The pan is queued in the pan hopper for recirculation.
+\end{usecaseitemize}
+\emph{Alternatively, the system may find itself in the following state:}
+\begin{usecaseitemize}
+    \item A damaged pan is sorted out of the production cycle.
+\end{usecaseitemize}
+\\
+\midrule
+\textbf{Normal Flow:} &
+\ucimage{\linewidth}{Appendices/Use-Cases/Resources/UC12-Standard.pdf}
+\\
+\midrule
+\textbf{Alternative Flows:} & 
+\emph{Recovery Scenario after a Washing Station fault:}
+
+\ucimage{\linewidth}{Appendices/Use-Cases/Resources/UC12-Recovery.pdf}
+\\
+\midrule
+\textbf{Exceptions:} & None. \\
+\midrule
+\textbf{Includes:} & None. \\
+\midrule
+\textbf{Priority:} & High. \\
+\midrule
+\textbf{Frequency of Use:} & Continuous. \\
+\midrule
+\textbf{Business Rules:} & 
+\begin{usecaseitemize}
+    \item There must be double the amount of pans as required to fill the full production system in the system, such that there is always a backlog of one full production system's worth of clean pans.
+\end{usecaseitemize}
+\\
+\midrule
+\textbf{Special Requirements:} & Cleaning Soap available at dispenser. \\
+\midrule
+\textbf{Notes and Issues:} & None. \\
+\bottomrule
+\end{xltabular}
+ 
