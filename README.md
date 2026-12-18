@@ -36,6 +36,12 @@ Full instructions, options and troubleshooting: [src/README.md](src/README.md).
 | everything odd, unfixed, decided without the group or still to debate (time constraints too) | [src/docs/team-review.md](src/docs/team-review.md) |
 | the models (Papyrus, feature model, documents) | [Model/](Model/) |
 
+These documents were written while the project was running, between early November and
+mid December, and each records what was true when it was written. The two about status,
+`src/TODO.md` and `src/docs/team-review.md`, are snapshots of what was open at the time
+rather than a current list. Where a document and the implementation disagree, the Go code
+under `src/` and the Papyrus models under `Model/` are the ones we stand behind.
+
 The rest of this file is the course template README.
 
 ---
